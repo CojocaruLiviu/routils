@@ -24,6 +24,7 @@ Small, dependency-free Python utilities for Romanian and Moldovan data.
 python -m venv .venv
 .venv/Scripts/python -m pip install pytest   # Windows
 .venv/Scripts/python -m pytest
+.venv/Scripts/python -m pip install mypy && .venv/Scripts/python -m mypy   # type check
 ```
 
 ## License
