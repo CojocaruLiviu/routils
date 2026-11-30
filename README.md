@@ -22,6 +22,14 @@ Small, dependency-free Python utilities for Romanian and Moldovan data.
 - [x] Diacritics: `routils.diacritics.fix_mojibake`, `normalize_diacritics` (ş/ţ -> ș/ț), `strip_diacritics`
 - [x] Moldovan Cyrillic to Latin: `routils.cyrillic.cyrillic_to_latin` (`Кишинэу` -> `Chișinău`)
 
+## Command line
+
+```
+python -m routils check 1800101221144          # -> CNP
+python -m routils words 123.50 --currency MDL   # -> o sută douăzeci și trei de lei și cincizeci de bani
+python -m routils translit Кишинэу              # -> Chișinău
+```
+
 ## Development
 
 ```
