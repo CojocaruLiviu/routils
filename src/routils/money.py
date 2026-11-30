@@ -3,11 +3,12 @@
 Supported currencies: ``RON`` and ``MDL`` (lei / bani) and ``EUR`` (euro / eurocenți).
 """
 
+import re
 from decimal import ROUND_HALF_UP, Decimal
 
 from routils.plural import count_noun
 
-__all__ = ["CURRENCIES", "amount_to_words", "count_noun"]
+__all__ = ["CURRENCIES", "amount_to_words", "count_noun", "format_amount", "parse_amount"]
 
 # currency -> ((singular, plural, gender) for units, (singular, plural, gender) for cents)
 CURRENCIES = {
@@ -45,3 +46,61 @@ def amount_to_words(amount: int | float | str | Decimal, currency: str = "RON", 
         cents_text = count_noun(cents, *cents_noun)
         text = f"{text} și {cents_text}" if text else cents_text
     return text
+
+
+def format_amount(amount: int | str | Decimal, currency: str | None = None, decimals: int = 2) -> str:
+    """Format an amount the Romanian way: ``.`` between thousands, ``,`` before decimals.
+
+    >>> format_amount("1234567.5")
+    '1.234.567,50'
+    >>> format_amount(-1500, "MDL", decimals=0)
+    '-1.500 MDL'
+    """
+    if isinstance(amount, bool) or not isinstance(amount, (int, str, Decimal)):
+        raise TypeError("expected an int, str or Decimal")
+    if decimals < 0:
+        raise ValueError("decimals must not be negative")
+    value = Decimal(amount).quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_HALF_UP)
+    text = f"{value:,.{decimals}f}".replace(",", " ").replace(".", ",").replace(" ", ".")
+    return f"{text} {currency.upper()}" if currency else text
+
+
+def _grouped(whole: str, sep: str) -> bool:
+    return re.fullmatch(r"-?\d{1,3}(?:" + re.escape(sep) + r"\d{3})*", whole) is not None
+
+
+def parse_amount(text: str) -> Decimal | None:
+    """Parse ``1.234,56``, ``1 234,56 lei`` or ``1234.56`` into a Decimal; None if not a number.
+
+    A single ``.`` or ``,`` followed by exactly three digits is read as a
+    thousands separator (``1.500`` is one thousand five hundred).
+
+    >>> parse_amount("1.234,56 lei")
+    Decimal('1234.56')
+    """
+    if not isinstance(text, str):
+        return None
+    s = text.strip()
+    for suffix in ("lei", "ron", "mdl", "eur", "€"):
+        if s.lower().endswith(suffix):
+            s = s[: -len(suffix)].strip()
+            break
+    s = s.replace(" ", "").replace("\u00a0", "")
+    if not re.fullmatch(r"-?\d[\d.,]*", s):
+        return None
+    if "," in s and "." in s:
+        thousands, dec = (".", ",") if s.rfind(",") > s.rfind(".") else (",", ".")
+        whole, _, frac = s.partition(dec)
+        if not _grouped(whole, thousands) or not frac.isdigit():
+            return None
+        s = whole.replace(thousands, "") + "." + frac
+    elif s.count(",") + s.count(".") > 1 or re.fullmatch(r"-?\d{1,3}[.,]\d{3}", s):
+        sep = "," if "," in s else "."
+        if not _grouped(s, sep):
+            return None
+        s = s.replace(sep, "")
+    else:
+        s = s.replace(",", ".")
+    if not re.fullmatch(r"-?\d+(\.\d+)?", s):
+        return None
+    return Decimal(s)
