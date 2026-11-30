@@ -67,3 +67,34 @@ def iban_bank_code(value: str) -> str:
     if iban[:2] not in ("MD", "RO"):
         raise ValueError("bank code extraction is only supported for MD and RO IBANs")
     return iban[4:8]
+
+
+def iban_check_digits(country: str, bban: str) -> str:
+    """Return the two ISO 13616 check digits for ``country`` + ``bban``.
+
+    >>> iban_check_digits("MD", "AG000225100013104168")
+    '24'
+    """
+    if not isinstance(country, str) or not re.fullmatch(r"[A-Za-z]{2}", country):
+        raise ValueError("country must be two letters")
+    bban = compact_iban(bban)
+    if not re.fullmatch(r"[A-Z0-9]{1,30}", bban):
+        raise ValueError("BBAN must contain 1 to 30 letters or digits")
+    return f"{98 - _mod97(country.upper() + '00' + bban):02d}"
+
+
+def make_iban(country: str, bban: str) -> str:
+    """Build a full IBAN from a country code and a BBAN (bank code + account).
+
+    Handy for test fixtures and for completing account numbers that were
+    stored without the ``CCkk`` prefix. The length is checked for countries in
+    :data:`IBAN_LENGTHS`.
+
+    >>> make_iban("ro", "BTRL 0130 1205 A126 95XX")
+    'RO91BTRL01301205A12695XX'
+    """
+    digits = iban_check_digits(country, bban)
+    iban = country.upper() + digits + compact_iban(bban)
+    if not is_valid_iban(iban):
+        raise ValueError(f"wrong length for a {country.upper()} IBAN: {len(iban)}")
+    return iban

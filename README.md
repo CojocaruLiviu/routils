@@ -10,7 +10,7 @@ Small, dependency-free Python utilities for Romanian and Moldovan data.
 - [x] Romanian counties: `routils.counties.COUNTIES`, `county_by_cnp_code`, `county_by_plate_code`
 - [x] CUI/CIF (Romania) validation: `routils.cui.is_valid_cui`, `normalize_cui`
 - [x] VAT (RO/MD): `routils.vat.add_vat`, `split_gross`, `vat_amount`, `vat_rate`, `format_vat_code` (`RO14399840`)
-- [x] IBAN validation for MD and RO accounts: `routils.iban.is_valid_iban`, `format_iban`, `iban_bank_code`
+- [x] IBAN validation for MD and RO accounts: `routils.iban.is_valid_iban`, `format_iban`, `iban_bank_code`, `make_iban`, `iban_check_digits`
 - [x] Numbers to words in Romanian: `routils.numbers.number_to_words` (with gender agreement), `needs_de`
 - [x] Counting nouns: `routils.plural.count_noun` (`două ore`, `20 de zile`)
 - [x] Money amounts in words (RON, MDL, EUR): `routils.money.amount_to_words`, `count_noun`
