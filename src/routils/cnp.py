@@ -10,6 +10,8 @@ Layout: S YY MM DD JJ NNN C
 
 import datetime as _dt
 
+from routils.counties import county_by_cnp_code
+
 _WEIGHTS = "279146358279"
 _CENTURY = {"1": 1900, "2": 1900, "3": 1800, "4": 1800, "5": 2000, "6": 2000}
 
@@ -56,3 +58,16 @@ def is_valid_cnp(value: str) -> bool:
     if not (1 <= county <= 52 or county == 70):
         return False
     return cnp_check_digit(cnp[:12]) == int(cnp[12])
+
+
+def cnp_county(value: str):
+    """Return the county name encoded in a valid CNP.
+
+    Returns ``"fără județ"`` for code 70 and None for an invalid CNP.
+    """
+    if not is_valid_cnp(value):
+        return None
+    code = int(value.replace(" ", "")[7:9])
+    if code == 70:
+        return "fără județ"
+    return county_by_cnp_code(code)
