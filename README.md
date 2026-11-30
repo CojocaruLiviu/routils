@@ -32,7 +32,7 @@ amount_in_full("1234.5", "MDL")       # 1.234,50 MDL (o mie două sute treizeci 
 cyrillic_to_latin("Кишинэу")          # Chișinău
 ```
 
-The most used functions are exported from `routils` itself; the rest are in the submodules.
+The most used functions are exported from `routils` itself; the rest are in the submodules. Full reference: [docs/API.md](docs/API.md).
 
 ## Command line
 
@@ -48,6 +48,7 @@ python -m routils translit Кишинэу              # -> Chișinău
 python -m venv .venv
 .venv/Scripts/python -m pip install pytest   # Windows
 .venv/Scripts/python -m pytest              # unit tests + docstring examples
+.venv/Scripts/python scripts/gen_docs.py   # regenerate docs/API.md after changing a docstring
 .venv/Scripts/python -m pip install pytest-cov && .venv/Scripts/python -m pytest --cov   # 100% line + branch coverage required
 .venv/Scripts/python -m pip install mypy && .venv/Scripts/python -m mypy   # type check
 .venv/Scripts/python -m pip install ruff && .venv/Scripts/python -m ruff check .   # lint

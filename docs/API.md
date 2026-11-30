@@ -1,0 +1,538 @@
+# routils API reference
+
+Generated from the docstrings by `scripts/gen_docs.py`; do not edit by hand.
+
+- [`routils.cnp`](#routilscnp)
+- [`routils.counties`](#routilscounties)
+- [`routils.cui`](#routilscui)
+- [`routils.cyrillic`](#routilscyrillic)
+- [`routils.dates`](#routilsdates)
+- [`routils.diacritics`](#routilsdiacritics)
+- [`routils.durations`](#routilsdurations)
+- [`routils.iban`](#routilsiban)
+- [`routils.idno`](#routilsidno)
+- [`routils.idnp`](#routilsidnp)
+- [`routils.money`](#routilsmoney)
+- [`routils.numbers`](#routilsnumbers)
+- [`routils.phone`](#routilsphone)
+- [`routils.plates`](#routilsplates)
+- [`routils.plural`](#routilsplural)
+- [`routils.postal`](#routilspostal)
+- [`routils.vat`](#routilsvat)
+
+## routils.cnp
+
+Validation of the Romanian personal numeric code (CNP).
+
+Layout: S YY MM DD JJ NNN C
+  S   sex and century (1/2: 1900s, 3/4: 1800s, 5/6: 2000s, 7/8: residents, 9: foreigners)
+  YYMMDD  date of birth
+  JJ  county code (01-52, or 70 for registrations without a county)
+  NNN serial number
+  C   check digit: sum of the first 12 digits times 279146358279, modulo 11 (10 becomes 1)
+
+### `cnp_birth_date(value: str) -> datetime.date | None`
+
+Return the date of birth encoded in a CNP, or None if it cannot be determined.
+
+For residents and foreigners (S = 7, 8, 9) the century is not encoded, so None is returned.
+
+### `cnp_check_digit(first12: str) -> int`
+
+Return the check digit for the first 12 digits of a CNP.
+
+### `cnp_county(value: str) -> str | None`
+
+Return the county name encoded in a valid CNP.
+
+Returns ``"fără județ"`` for code 70 and None for an invalid CNP.
+
+### `is_valid_cnp(value: str) -> bool`
+
+Return True if ``value`` is a well-formed CNP with a plausible date, county and check digit.
+
+## routils.counties
+
+Romanian counties (județe): names, vehicle registration codes and CNP county codes.
+
+Each entry is ``(cnp_code, plate_code, name)``. București has CNP code 40 for
+the city as a whole and 41-46 for sectors 1-6 (47 and 48 were used for the
+former sectors 7 and 8).
+
+### `county_by_cnp_code(code: int) -> str | None`
+
+Return the county name for a CNP county code (1-52), or None if unknown.
+
+### `county_by_plate_code(code: str) -> str | None`
+
+Return the county name for a vehicle registration prefix such as ``"CJ"`` or ``"B"``.
+
+## routils.cui
+
+Validation of the Romanian company tax code (CUI / CIF).
+
+A CUI has 2 to 10 digits; the last one is a check digit. The other digits are
+left-padded with zeros to 9 positions, multiplied by the key ``753217532``,
+summed, multiplied by 10 and taken modulo 11 (a result of 10 becomes 0).
+VAT payers write it with an ``RO`` prefix (``RO14399840``).
+
+### `cui_check_digit(body: str) -> int`
+
+Return the check digit for a CUI without its last digit (1 to 9 digits).
+
+### `is_valid_cui(value: str) -> bool`
+
+Return True if ``value`` is a well-formed CUI/CIF with a correct check digit.
+
+Spaces and an ``RO`` prefix are accepted.
+
+### `normalize_cui(value: str) -> str`
+
+Strip spaces and an optional ``RO`` prefix: ``"RO 1439 9840"`` -> ``"14399840"``.
+
+>>> normalize_cui("RO 1439 9840")
+'14399840'
+
+## routils.cyrillic
+
+Transliteration of Moldovan Cyrillic (used until 1989) to the Latin alphabet.
+
+``Кишинэу`` -> ``Chișinău``, ``Ӂурӂулешть`` -> ``Giurgiulești``, ``Штефан чел Маре`` ->
+``Ștefan cel Mare``.
+
+The rules mirror Romanian spelling:
+
+* ``к``/``г`` become ``ch``/``gh`` before a front vowel (``е``, ``и``, ``ь``,
+  ``я``, ``ю``) and ``c``/``g`` otherwise;
+* ``ч``/``ӂ`` become ``c``/``g`` before a front vowel and ``ci``/``gi`` otherwise;
+* ``я`` is ``ia`` at the start of a word, after a vowel and after ``к``/``г``
+  (``кяр`` -> ``chiar``), and ``ea`` after other consonants (``мя`` -> ``mea``);
+* ``ы`` is ``î`` at the start or end of a word and ``â`` inside it;
+* ``ь`` is a final short ``i`` (``лупь`` -> ``lupi``).
+
+Text that is not Cyrillic is copied unchanged.
+
+### `cyrillic_to_latin(text: str) -> str`
+
+Transliterate Moldovan Cyrillic text to the Romanian Latin alphabet.
+
+>>> cyrillic_to_latin("Република Молдова, Кишинэу")
+'Republica Moldova, Chișinău'
+>>> cyrillic_to_latin("Штефан чел Маре")
+'Ștefan cel Mare'
+
+## routils.dates
+
+Dates and times written in Romanian: ``5 martie 2026``, ``joi, 5 martie 2026``, ``ora două fix``.
+
+Parsing accepts full or abbreviated month names (``ian``, ``feb.``, ``mart.``,
+``sept``) -- any prefix of at least three letters -- with or without diacritics
+and in any letter case, as well as numeric dates in the usual ``DD.MM.YYYY``
+form and ISO ``YYYY-MM-DD``.
+
+### `format_date(value: datetime.date, weekday: bool = False) -> str`
+
+Format a date as ``5 martie 2026`` (``joi, 5 martie 2026`` with ``weekday=True``).
+
+>>> import datetime
+>>> format_date(datetime.date(2026, 3, 5), weekday=True)
+'joi, 5 martie 2026'
+
+### `month_name(month: int) -> str`
+
+Return the Romanian name of ``month`` (1-12), lowercase.
+
+### `parse_date(value: str) -> datetime.date | None`
+
+Parse a Romanian date such as ``5 martie 2026`` or ``05.03.2026``; return None if invalid.
+
+>>> parse_date("5 mart. 2026")
+datetime.date(2026, 3, 5)
+>>> parse_date("2026-03-05")
+datetime.date(2026, 3, 5)
+
+### `time_to_words(value: datetime.time, words: bool = True) -> str`
+
+Say a time of day the way it is announced in Romanian (24-hour clock).
+
+The hour agrees with the feminine ``ora`` (``ora două``), except ``ora unu`` and
+``ora douăzeci și unu``;
+a full hour is ``fix``.
+
+>>> time_to_words(_dt.time(14, 30))
+'ora paisprezece și treizeci de minute'
+>>> time_to_words(_dt.time(1, 0))
+'ora unu fix'
+>>> time_to_words(_dt.time(9, 5), words=False)
+'ora 9 și 5 minute'
+
+## routils.diacritics
+
+Helpers for Romanian diacritics.
+
+* ``fix_mojibake`` repairs text that was UTF-8 but got decoded as Latin-1/CP1252
+  (``"BucureÈ™ti"`` -> ``"București"``).
+* ``normalize_diacritics`` replaces the legacy cedilla letters ş ţ Ş Ţ with the
+  correct comma-below letters ș ț Ș Ț.
+* ``strip_diacritics`` removes all diacritics (``"Țară"`` -> ``"Tara"``), useful
+  for slugs, file names and systems that only accept ASCII.
+
+### `fix_mojibake(text: str, max_rounds: int = 3) -> str`
+
+Undo UTF-8 text that was wrongly decoded as CP1252 or Latin-1.
+
+Repeats up to ``max_rounds`` times for double-encoded text. Text that does
+not look like mojibake is returned unchanged.
+
+### `normalize_diacritics(text: str) -> str`
+
+Replace cedilla ş/ţ (and capitals) with comma-below ș/ț.
+
+### `strip_diacritics(text: str) -> str`
+
+Remove diacritics, keeping the base letters.
+
+## routils.durations
+
+Durations written in Romanian: ``2 ore și 5 minute``, ``o zi, 3 ore și 20 de minute``.
+
+Useful for travel times, trip lengths and countdowns. Units are days, hours,
+minutes and seconds; zero parts are left out.
+
+### `format_duration(value: int | datetime.timedelta, words: bool = False, max_units: int | None = None) -> str`
+
+Spell a duration given in seconds or as a :class:`~datetime.timedelta`.
+
+Counts are written in digits by default, in words with ``words=True``.
+``max_units`` keeps only the largest non-zero units, rounding the rest down.
+
+>>> format_duration(7500)
+'2 ore și 5 minute'
+>>> format_duration(_dt.timedelta(days=1, hours=3, minutes=20), words=True)
+'o zi, trei ore și douăzeci de minute'
+>>> format_duration(90061, max_units=2)
+'1 zi și 1 oră'
+
+## routils.iban
+
+IBAN validation with extra checks for Moldovan and Romanian accounts.
+
+The generic check (ISO 13616): move the first four characters to the end,
+replace letters with numbers (A=10 ... Z=35) and the result modulo 97 must be 1.
+
+### `compact_iban(value: str) -> str`
+
+Remove spaces and dashes and uppercase the IBAN.
+
+### `format_iban(value: str) -> str`
+
+Return the IBAN in groups of four characters, e.g. ``MD24 AG00 ...``.
+
+>>> format_iban("md24ag000225100013104168")
+'MD24 AG00 0225 1000 1310 4168'
+
+### `iban_bank_code(value: str) -> str`
+
+Return the bank code for MD and RO IBANs (characters 5-8, e.g. ``AG00``, ``BTRL``).
+
+### `iban_check_digits(country: str, bban: str) -> str`
+
+Return the two ISO 13616 check digits for ``country`` + ``bban``.
+
+>>> iban_check_digits("MD", "AG000225100013104168")
+'24'
+
+### `is_valid_iban(value: str) -> bool`
+
+Return True if ``value`` is a valid IBAN.
+
+Countries listed in ``IBAN_LENGTHS`` must also have the right length;
+other countries only get the shape and mod-97 checks.
+
+### `make_iban(country: str, bban: str) -> str`
+
+Build a full IBAN from a country code and a BBAN (bank code + account).
+
+Handy for test fixtures and for completing account numbers that were
+stored without the ``CCkk`` prefix. The length is checked for countries in
+:data:`IBAN_LENGTHS`.
+
+>>> make_iban("ro", "BTRL 0130 1205 A126 95XX")
+'RO91BTRL01301205A12695XX'
+
+## routils.idno
+
+Validation of the Moldovan state identification number of legal entities (IDNO).
+
+An IDNO has 13 digits and starts with ``1`` (IDNPs of natural persons start
+with ``0`` or ``2``). Its last digit is checked with the same 7-3-1 weights as
+the IDNP, see :mod:`routils.idnp`.
+
+### `is_valid_idno(value: str) -> bool`
+
+Return True if ``value`` is a well-formed IDNO with a correct check digit.
+
+Spaces are ignored.
+
+### `md_code_kind(value: str) -> str | None`
+
+Classify a Moldovan 13-digit code: ``"IDNO"`` (company), ``"IDNP"`` (person) or ``None``.
+
+## routils.idnp
+
+Validation of the Moldovan personal identification number (IDNP).
+
+An IDNP has 13 digits. The last digit is a check digit: the first 12 digits
+are multiplied by the repeating weights 7, 3, 1, summed, and the check digit
+is that sum modulo 10.
+
+### `idnp_check_digit(first12: str) -> int`
+
+Return the check digit for the first 12 digits of an IDNP.
+
+### `is_valid_idnp(value: str) -> bool`
+
+Return True if ``value`` is a well-formed IDNP with a correct check digit.
+
+Spaces are ignored, so ``"2002 0000 0000 9"`` is accepted.
+
+## routils.money
+
+Amounts of money in Romanian words (``o sută douăzeci de lei și cincizeci de bani``).
+
+Supported currencies: ``RON`` and ``MDL`` (lei / bani) and ``EUR`` (euro / eurocenți).
+
+### `amount_in_full(amount: int | str | decimal.Decimal, currency: str = 'RON', capitalize: bool = False) -> str`
+
+Write an amount in figures followed by words, as required in contracts and receipts.
+
+With ``capitalize=True`` the words start with a capital letter, the usual
+style on invoices (``Suma: O mie de lei``).
+
+>>> amount_in_full("1234.5", "MDL")
+'1.234,50 MDL (o mie două sute treizeci și patru de lei și cincizeci de bani)'
+>>> amount_in_full(100, capitalize=True)
+'100,00 RON (O sută de lei)'
+
+### `amount_to_words(amount: int | float | str | decimal.Decimal, currency: str = 'RON', show_zero_cents: bool = False) -> str`
+
+Spell a money amount in Romanian.
+
+``amount`` may be an int, a :class:`~decimal.Decimal` or a numeric string;
+it is rounded to two decimals. Floats are accepted but converted through
+``str`` to avoid binary rounding surprises.
+
+>>> amount_to_words("123.50")
+'o sută douăzeci și trei de lei și cincizeci de bani'
+>>> amount_to_words(1, "EUR")
+'un euro'
+
+### `format_amount(amount: int | str | decimal.Decimal, currency: str | None = None, decimals: int = 2) -> str`
+
+Format an amount the Romanian way: ``.`` between thousands, ``,`` before decimals.
+
+>>> format_amount("1234567.5")
+'1.234.567,50'
+>>> format_amount(-1500, "MDL", decimals=0)
+'-1.500 MDL'
+
+### `parse_amount(text: str) -> decimal.Decimal | None`
+
+Parse ``1.234,56``, ``1 234,56 lei`` or ``1234.56`` into a Decimal; None if not a number.
+
+A single ``.`` or ``,`` followed by exactly three digits is read as a
+thousands separator (``1.500`` is one thousand five hundred).
+
+>>> parse_amount("1.234,56 lei")
+Decimal('1234.56')
+
+## routils.numbers
+
+Romanian numbers in words, as written on invoices, contracts and cheques.
+
+Romanian number words agree in gender with the noun they count:
+
+* masculine: ``doi lei``, ``douăzeci și unu de lei``
+* feminine: ``două mii``, ``douăzeci și una de mii``
+* neuter: ``două milioane``, ``douăzeci și unu de milioane``
+
+Counts whose last two digits are 00 or 20..99 take the preposition ``de``
+before the noun (``douăzeci de lei``, ``o sută de lei``); 1..19 do not
+(``nouăsprezece lei``, ``o sută cinci lei``). :func:`needs_de` exposes that rule.
+
+### `needs_de(n: int) -> bool`
+
+Return True if a count of ``n`` takes ``de`` before the noun (``20 de lei``).
+
+### `number_to_words(n: int, gender: str = 'm') -> str`
+
+Spell the integer ``n`` in Romanian.
+
+``gender`` is the gender of the counted noun: ``"m"`` (default), ``"f"`` or ``"n"``.
+
+>>> number_to_words(1234)
+'o mie două sute treizeci și patru'
+>>> number_to_words(22, gender="f")
+'douăzeci și două'
+
+## routils.phone
+
+Moldovan and Romanian phone numbers: normalization to E.164, formatting, mobile check.
+
+Accepted inputs (spaces, dots, dashes and parentheses are ignored):
+
+* international: ``+373 69 123 456``, ``0040 722 123 456``
+* national: ``069 123 456`` (Moldova, 0 + 8 digits), ``0722 123 456`` (Romania, 0 + 9 digits)
+
+### `format_phone(value: str) -> str | None`
+
+Return a readable international form: ``+373 69 123 456`` / ``+40 722 123 456``.
+
+>>> format_phone("+40721234567")
+'+40 721 234 567'
+
+### `is_mobile(value: str) -> bool`
+
+Return True for Moldovan (6x, 7x) and Romanian (7x) mobile numbers.
+
+### `normalize_phone(value: str) -> str | None`
+
+Return the number in E.164 form (``+37369123456``) or ``None`` if it is not valid.
+
+>>> normalize_phone("069 123 456")
+'+37369123456'
+
+### `parse_phone(value: str) -> tuple[str, str] | None`
+
+Return ``(country, national_number)`` or ``None`` if ``value`` is not an MD/RO number.
+
+## routils.plates
+
+Vehicle registration plates of Romania and Moldova (standard private plates).
+
+* Romania: county prefix + 2 digits + 3 letters (``CJ 12 ABC``). București uses
+  ``B`` with 2 or 3 digits (``B 123 ABC``). The letter group contains no ``Q``
+  and does not start with ``I`` or ``O``.
+* Moldova: 3 letters + 3 digits (``ABC 123``).
+
+Temporary, diplomatic, military and government plates are not covered.
+
+### `format_plate(value: str) -> str`
+
+Return the plate in its usual spaced form (``CJ 12 ABC``, ``ABC 123``); raise ValueError if invalid.
+
+>>> format_plate("b123abc")
+'B 123 ABC'
+>>> format_plate("kba123")
+'KBA 123'
+
+### `is_valid_plate(value: str, country: str | None = None) -> bool`
+
+Return True for a standard RO or MD plate; restrict with ``country="RO"`` or ``"MD"``.
+
+### `plate_country(value: str) -> str | None`
+
+Return ``"RO"``, ``"MD"`` or None.
+
+### `plate_county(value: str) -> str | None`
+
+Return the Romanian county of a RO plate (``"Cluj"`` for ``CJ 12 ABC``), else None.
+
+>>> plate_county("CJ 10 XYZ")
+'Cluj'
+
+## routils.plural
+
+Counting nouns in Romanian: ``un leu``, ``două ore``, ``20 de zile``.
+
+Romanian puts ``de`` between a count and its noun when the last two digits of
+the count are 00 or 20..99 (see :func:`routils.numbers.needs_de`), uses the
+singular only for exactly one, and makes ``unu``/``doi`` agree with the noun's
+gender (``un leu``, ``o oră``; ``doi lei``, ``două ore``).
+
+### `count_noun(n: int, singular: str, plural: str, gender: str = 'm', digits: bool = False) -> str`
+
+Return ``n`` followed by the correctly inflected noun.
+
+With ``digits=True`` the count is written in digits instead of words.
+
+>>> count_noun(1, "leu", "lei")
+'un leu'
+>>> count_noun(2, "oră", "ore", "f")
+'două ore'
+>>> count_noun(20, "zi", "zile", "f", digits=True)
+'20 de zile'
+>>> count_noun(119, "zi", "zile", "f", digits=True)
+'119 zile'
+
+## routils.postal
+
+Postal codes of Romania and Moldova.
+
+* Romania: 6 digits (``400001``, Cluj-Napoca). Codes starting with ``0`` belong
+  to București (``01``-``06``, by sector) and Ilfov (``07``-``08``).
+* Moldova: ``MD-`` followed by 4 digits, the first one between 2 and 7
+  (``MD-2001``, Chișinău). The ``MD`` prefix is optional on input.
+
+### `bucharest_sector(value: str) -> int | None`
+
+Return the București sector (1-6) of a Romanian postal code, or None.
+
+>>> bucharest_sector("030167")
+3
+
+### `is_valid_postal_code(value: str, country: str | None = None) -> bool`
+
+Return True if ``value`` is a RO or MD postal code (optionally of ``country``).
+
+### `normalize_postal_code(value: str, country: str | None = None) -> str | None`
+
+Return ``"400001"`` or ``"MD-2001"``; None if invalid.
+
+A bare 4-digit code is treated as Moldovan. Pass ``country`` to require one country.
+
+## routils.vat
+
+VAT (TVA) helpers for Romania and Moldova.
+
+Amount helpers work on :class:`~decimal.Decimal` and round to two decimals
+half-up, the way invoices are written. Rates change over time, so every
+function takes the rate explicitly; :data:`VAT_RATES` lists the rates in force
+since 1 August 2025 (Romania) as a convenience.
+
+A Romanian VAT code is the company's CUI prefixed with ``RO`` (``RO14399840``).
+
+### `add_vat(net: int | str | decimal.Decimal, rate: int | str | decimal.Decimal) -> decimal.Decimal`
+
+Return the gross amount (net + VAT).
+
+>>> add_vat("99.99", 21)
+Decimal('120.99')
+
+### `format_vat_code(value: str) -> str`
+
+Return the Romanian VAT code ``RO<CUI>``; raise ValueError if the CUI is invalid.
+
+>>> format_vat_code("1439 9840")
+'RO14399840'
+
+### `split_gross(gross: int | str | decimal.Decimal, rate: int | str | decimal.Decimal) -> tuple[decimal.Decimal, decimal.Decimal]`
+
+Split a gross amount into ``(net, vat)``; the two always add up to ``gross``.
+
+>>> split_gross("121", 21)
+(Decimal('100.00'), Decimal('21.00'))
+
+### `vat_amount(net: int | str | decimal.Decimal, rate: int | str | decimal.Decimal) -> decimal.Decimal`
+
+Return the VAT due on a net amount.
+
+>>> vat_amount("100", 21)
+Decimal('21.00')
+
+### `vat_rate(country: str, kind: str = 'standard') -> decimal.Decimal`
+
+Return the VAT percent for ``country`` (``"RO"``/``"MD"``) and ``kind``.
+
+>>> vat_rate("RO")
+Decimal('21')
