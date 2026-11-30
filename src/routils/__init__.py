@@ -24,7 +24,7 @@ from routils.plural import count_noun
 from routils.postal import is_valid_postal_code, normalize_postal_code
 from routils.vat import add_vat, split_gross, vat_amount
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "add_vat",
