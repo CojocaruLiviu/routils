@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import pytest
 
-from routils.money import amount_to_words, count_noun
+from routils.money import amount_to_words, count_noun, format_amount, parse_amount
 
 
 @pytest.mark.parametrize(
@@ -60,3 +60,57 @@ def test_errors():
         amount_to_words(1, "USD")
     with pytest.raises(TypeError):
         amount_to_words(True)
+
+
+@pytest.mark.parametrize(
+    ("amount", "kwargs", "expected"),
+    [
+        (0, {}, "0,00"),
+        ("999.995", {}, "1.000,00"),
+        ("1234567.5", {}, "1.234.567,50"),
+        (Decimal("-0.5"), {}, "-0,50"),
+        (-1500, {"currency": "mdl", "decimals": 0}, "-1.500 MDL"),
+        ("12.3456", {"decimals": 3}, "12,346"),
+    ],
+)
+def test_format_amount(amount, kwargs, expected):
+    assert format_amount(amount, **kwargs) == expected
+
+
+def test_format_amount_errors():
+    with pytest.raises(TypeError):
+        format_amount(1.5)
+    with pytest.raises(ValueError):
+        format_amount(1, decimals=-1)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("1.234,56", "1234.56"),
+        ("1 234,56 lei", "1234.56"),
+        ("1,234.56", "1234.56"),
+        ("1234.56", "1234.56"),
+        ("1234,5", "1234.5"),
+        ("1.500", "1500"),
+        ("1.234.567", "1234567"),
+        ("-12,00 EUR", "-12.00"),
+        ("100", "100"),
+    ],
+)
+def test_parse_amount(text, expected):
+    assert parse_amount(text) == Decimal(expected)
+
+
+@pytest.mark.parametrize("text", ["", "abc", "1,2.3,4", "1.2.3,4.5", "12 lei 5", None, "1.23.4", "12.34,5", "1,2345.6"])
+def test_parse_amount_invalid(text):
+    assert parse_amount(text) is None
+
+
+def test_round_trip():
+    for value in ["0.01", "12.50", "1234567.89", "-42.00"]:
+        assert parse_amount(format_amount(value, "RON")) == Decimal(value)
+
+
+def test_parse_amount_no_break_space():
+    assert parse_amount("1 234,56 lei") == Decimal("1234.56")
