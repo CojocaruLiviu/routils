@@ -18,7 +18,11 @@ def cui_check_digit(body: str) -> int:
 
 
 def normalize_cui(value: str) -> str:
-    """Strip spaces and an optional ``RO`` prefix: ``"RO 1439 9840"`` -> ``"14399840"``."""
+    """Strip spaces and an optional ``RO`` prefix: ``"RO 1439 9840"`` -> ``"14399840"``.
+
+    >>> normalize_cui("RO 1439 9840")
+    '14399840'
+    """
     if not isinstance(value, str):
         raise TypeError("expected a string")
     v = value.replace(" ", "").upper()

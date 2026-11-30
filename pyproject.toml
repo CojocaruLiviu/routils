@@ -21,5 +21,6 @@ strict = true
 files = ["src/routils"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "src/routils"]
+addopts = "--doctest-modules"
 pythonpath = ["src"]

@@ -30,7 +30,11 @@ def compact_iban(value: str) -> str:
 
 
 def format_iban(value: str) -> str:
-    """Return the IBAN in groups of four characters, e.g. ``MD24 AG00 ...``."""
+    """Return the IBAN in groups of four characters, e.g. ``MD24 AG00 ...``.
+
+    >>> format_iban("md24ag000225100013104168")
+    'MD24 AG00 0225 1000 1310 4168'
+    """
     iban = compact_iban(value)
     return " ".join(iban[i:i + 4] for i in range(0, len(iban), 4))
 
