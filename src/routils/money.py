@@ -8,7 +8,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from routils.plural import count_noun
 
-__all__ = ["CURRENCIES", "amount_to_words", "count_noun", "format_amount", "parse_amount"]
+__all__ = ["CURRENCIES", "amount_in_full", "amount_to_words", "count_noun", "format_amount", "parse_amount"]
 
 # currency -> ((singular, plural, gender) for units, (singular, plural, gender) for cents)
 CURRENCIES = {
@@ -104,3 +104,20 @@ def parse_amount(text: str) -> Decimal | None:
     if not re.fullmatch(r"-?\d+(\.\d+)?", s):
         return None
     return Decimal(s)
+
+
+def amount_in_full(amount: int | str | Decimal, currency: str = "RON", capitalize: bool = False) -> str:
+    """Write an amount in figures followed by words, as required in contracts and receipts.
+
+    With ``capitalize=True`` the words start with a capital letter, the usual
+    style on invoices (``Suma: O mie de lei``).
+
+    >>> amount_in_full("1234.5", "MDL")
+    '1.234,50 MDL (o mie două sute treizeci și patru de lei și cincizeci de bani)'
+    >>> amount_in_full(100, capitalize=True)
+    '100,00 RON (O sută de lei)'
+    """
+    words = amount_to_words(amount, currency)
+    if capitalize:
+        words = words[0].upper() + words[1:]
+    return f"{format_amount(amount, currency)} ({words})"
