@@ -11,6 +11,7 @@ Small, dependency-free Python utilities for Romanian and Moldovan data.
 - [x] CUI/CIF (Romania) validation: `routils.cui.is_valid_cui`, `normalize_cui`
 - [x] IBAN validation for MD and RO accounts: `routils.iban.is_valid_iban`, `format_iban`, `iban_bank_code`
 - [x] Numbers to words in Romanian: `routils.numbers.number_to_words` (with gender agreement), `needs_de`
+- [x] Counting nouns: `routils.plural.count_noun` (`două ore`, `20 de zile`)
 - [x] Money amounts in words (RON, MDL, EUR): `routils.money.amount_to_words`, `count_noun`
 - [x] Phone numbers (MD/RO): `routils.phone.normalize_phone` (E.164), `format_phone`, `is_mobile`
 - [x] Postal codes (RO/MD): `routils.postal.normalize_postal_code`, `is_valid_postal_code`, `bucharest_sector`
