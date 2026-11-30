@@ -1,0 +1,48 @@
+import datetime as dt
+
+import pytest
+
+from routils.dates import format_date, month_name, parse_date
+
+
+def test_month_name():
+    assert month_name(1) == "ianuarie"
+    assert month_name(12) == "decembrie"
+    with pytest.raises(ValueError):
+        month_name(13)
+
+
+def test_format_date():
+    assert format_date(dt.date(2026, 3, 5)) == "5 martie 2026"
+    assert format_date(dt.date(2026, 3, 5), weekday=True) == "joi, 5 martie 2026"
+    assert format_date(dt.date(2026, 11, 28), weekday=True) == "sâmbătă, 28 noiembrie 2026"
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("5 martie 2026", dt.date(2026, 3, 5)),
+        ("05 Martie 2026", dt.date(2026, 3, 5)),
+        ("joi, 5 martie 2026", dt.date(2026, 3, 5)),
+        ("sâmbătă, 28 noiembrie 2026", dt.date(2026, 11, 28)),
+        ("1 ian. 2027", dt.date(2027, 1, 1)),
+        ("30 sept 2026", dt.date(2026, 9, 30)),
+        ("29 februarie 2028", dt.date(2028, 2, 29)),
+        ("05.03.2026", dt.date(2026, 3, 5)),
+        ("5/3/2026", dt.date(2026, 3, 5)),
+    ],
+)
+def test_parse_date(text, expected):
+    assert parse_date(text) == expected
+
+
+@pytest.mark.parametrize("text", ["29 februarie 2027", "5 brumar 2026", "32.01.2026", "martie 2026", "", None])
+def test_parse_invalid(text):
+    assert parse_date(text) is None
+
+
+def test_roundtrip():
+    day = dt.date(2026, 1, 1)
+    for _ in range(366):
+        assert parse_date(format_date(day, weekday=True)) == day
+        day += dt.timedelta(days=1)
