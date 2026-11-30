@@ -1,4 +1,4 @@
-"""Dates written in Romanian: ``5 martie 2026``, ``joi, 5 martie 2026``.
+"""Dates and times written in Romanian: ``5 martie 2026``, ``joi, 5 martie 2026``, ``ora două fix``.
 
 Parsing accepts full or abbreviated month names (``ian``, ``feb.``, ``mart.``,
 ``sept``) -- any prefix of at least three letters -- with or without diacritics
@@ -10,6 +10,8 @@ import datetime as _dt
 import re
 
 from routils.diacritics import strip_diacritics
+from routils.numbers import number_to_words
+from routils.plural import count_noun
 
 MONTHS = [
     "ianuarie", "februarie", "martie", "aprilie", "mai", "iunie",
@@ -79,3 +81,27 @@ def parse_date(value: str) -> _dt.date | None:
         return _dt.date(year, month, day)
     except ValueError:
         return None
+
+
+def time_to_words(value: _dt.time, words: bool = True) -> str:
+    """Say a time of day the way it is announced in Romanian (24-hour clock).
+
+    The hour agrees with the feminine ``ora`` (``ora două``), except ``ora unu`` and
+    ``ora douăzeci și unu``;
+    a full hour is ``fix``.
+
+    >>> time_to_words(_dt.time(14, 30))
+    'ora paisprezece și treizeci de minute'
+    >>> time_to_words(_dt.time(1, 0))
+    'ora unu fix'
+    >>> time_to_words(_dt.time(9, 5), words=False)
+    'ora 9 și 5 minute'
+    """
+    if not isinstance(value, _dt.time):
+        raise TypeError("expected a datetime.time")
+    # "ora unu", "ora douăzeci și unu" but "ora două", "ora douăzeci și două"
+    gender = "m" if value.hour % 10 == 1 else "f"
+    hour = number_to_words(value.hour, gender) if words else str(value.hour)
+    if value.minute == 0:
+        return f"ora {hour} fix"
+    return f"ora {hour} și {count_noun(value.minute, 'minut', 'minute', 'n', digits=not words)}"
