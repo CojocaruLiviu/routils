@@ -1,3 +1,62 @@
-"""Utilities for Romanian and Moldovan data."""
+"""Utilities for Romanian and Moldovan data.
+
+The most used functions are available directly from the package::
+
+    from routils import is_valid_cnp, amount_to_words, cyrillic_to_latin
+
+Everything else lives in the submodules (``routils.iban``, ``routils.vat``, ...).
+"""
+
+from routils.cnp import cnp_birth_date, cnp_county, is_valid_cnp
+from routils.cui import is_valid_cui
+from routils.cyrillic import cyrillic_to_latin
+from routils.dates import format_date, parse_date, time_to_words
+from routils.diacritics import fix_mojibake, normalize_diacritics, strip_diacritics
+from routils.durations import format_duration
+from routils.iban import format_iban, is_valid_iban, make_iban
+from routils.idno import is_valid_idno
+from routils.idnp import is_valid_idnp
+from routils.money import amount_in_full, amount_to_words, format_amount, parse_amount
+from routils.numbers import number_to_words
+from routils.phone import format_phone, normalize_phone
+from routils.plates import format_plate, is_valid_plate
+from routils.plural import count_noun
+from routils.postal import is_valid_postal_code, normalize_postal_code
+from routils.vat import add_vat, split_gross, vat_amount
 
 __version__ = "0.2.0"
+
+__all__ = [
+    "add_vat",
+    "amount_in_full",
+    "amount_to_words",
+    "cnp_birth_date",
+    "cnp_county",
+    "count_noun",
+    "cyrillic_to_latin",
+    "fix_mojibake",
+    "format_amount",
+    "format_date",
+    "format_duration",
+    "format_iban",
+    "format_phone",
+    "format_plate",
+    "is_valid_cnp",
+    "is_valid_cui",
+    "is_valid_iban",
+    "is_valid_idno",
+    "is_valid_idnp",
+    "is_valid_plate",
+    "is_valid_postal_code",
+    "make_iban",
+    "normalize_diacritics",
+    "normalize_phone",
+    "normalize_postal_code",
+    "number_to_words",
+    "parse_amount",
+    "parse_date",
+    "split_gross",
+    "strip_diacritics",
+    "time_to_words",
+    "vat_amount",
+]
