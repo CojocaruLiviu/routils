@@ -36,3 +36,5 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
 # Parametrized test tables are easier to read on one line; the en dash in the
 # diacritics tests is intentional test data.
 "tests/*" = ["E501", "RUF001"]
+# Cyrillic letters are the subject of this module, not look-alike typos.
+"src/routils/cyrillic.py" = ["RUF001", "RUF002"]
