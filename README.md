@@ -20,6 +20,7 @@ Small, dependency-free Python utilities for Romanian and Moldovan data.
 - [x] Dates in Romanian: `routils.dates.format_date`, `parse_date`, `month_name`
 - [x] Durations in Romanian: `routils.durations.format_duration` (`2 ore și 5 minute`)
 - [x] Diacritics: `routils.diacritics.fix_mojibake`, `normalize_diacritics` (ş/ţ -> ș/ț), `strip_diacritics`
+- [x] Moldovan Cyrillic to Latin: `routils.cyrillic.cyrillic_to_latin` (`Кишинэу` -> `Chișinău`)
 
 ## Development
 
