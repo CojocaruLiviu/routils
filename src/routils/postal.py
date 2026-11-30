@@ -1,0 +1,42 @@
+"""Postal codes of Romania and Moldova.
+
+* Romania: 6 digits (``400001``, Cluj-Napoca). Codes starting with ``0`` belong
+  to București (``01``-``06``, by sector) and Ilfov (``07``-``08``).
+* Moldova: ``MD-`` followed by 4 digits, the first one between 2 and 7
+  (``MD-2001``, Chișinău). The ``MD`` prefix is optional on input.
+"""
+
+import re
+
+_MD_RE = re.compile(r"^(?:MD)?-?([2-7]\d{3})$")
+_RO_RE = re.compile(r"^(?:RO)?-?(\d{6})$")
+
+
+def normalize_postal_code(value: str, country: str = None):
+    """Return ``"400001"`` or ``"MD-2001"``; None if invalid.
+
+    A bare 4-digit code is treated as Moldovan. Pass ``country`` to require one country.
+    """
+    if not isinstance(value, str):
+        return None
+    code = re.sub(r"\s", "", value).upper()
+    match = _RO_RE.match(code)
+    if match and country in (None, "RO"):
+        return match[1]
+    match = _MD_RE.match(code)
+    if match and country in (None, "MD"):
+        return f"MD-{match[1]}"
+    return None
+
+
+def is_valid_postal_code(value: str, country: str = None) -> bool:
+    """Return True if ``value`` is a RO or MD postal code (optionally of ``country``)."""
+    return normalize_postal_code(value, country) is not None
+
+
+def bucharest_sector(value: str):
+    """Return the București sector (1-6) of a Romanian postal code, or None."""
+    code = normalize_postal_code(value, "RO")
+    if code and code[0] == "0" and "1" <= code[1] <= "6":
+        return int(code[1])
+    return None
