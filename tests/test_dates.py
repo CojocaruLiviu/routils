@@ -27,6 +27,13 @@ def test_format_date():
         ("sâmbătă, 28 noiembrie 2026", dt.date(2026, 11, 28)),
         ("1 ian. 2027", dt.date(2027, 1, 1)),
         ("30 sept 2026", dt.date(2026, 9, 30)),
+        ("5 mart. 2026", dt.date(2026, 3, 5)),
+        ("1 febr 2026", dt.date(2026, 2, 1)),
+        ("10 noiem. 2026", dt.date(2026, 11, 10)),
+        ("10 nov 2026", dt.date(2026, 11, 10)),
+        ("1 iul 2026", dt.date(2026, 7, 1)),
+        ("1 iun 2026", dt.date(2026, 6, 1)),
+        ("2026-03-05", dt.date(2026, 3, 5)),
         ("29 februarie 2028", dt.date(2028, 2, 29)),
         ("05.03.2026", dt.date(2026, 3, 5)),
         ("5/3/2026", dt.date(2026, 3, 5)),
@@ -36,7 +43,7 @@ def test_parse_date(text, expected):
     assert parse_date(text) == expected
 
 
-@pytest.mark.parametrize("text", ["29 februarie 2027", "5 brumar 2026", "32.01.2026", "martie 2026", "", None])
+@pytest.mark.parametrize("text", ["29 februarie 2027", "5 brumar 2026", "32.01.2026", "martie 2026", "5 ma 2026", "5 martiex 2026", "2026-3-5", "", None])
 def test_parse_invalid(text):
     assert parse_date(text) is None
 

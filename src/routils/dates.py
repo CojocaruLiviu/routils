@@ -1,8 +1,9 @@
 """Dates written in Romanian: ``5 martie 2026``, ``joi, 5 martie 2026``.
 
-Parsing accepts full or abbreviated month names (``ian``, ``feb.``, ``sept``),
-with or without diacritics and in any letter case, as well as numeric dates in
-the usual ``DD.MM.YYYY`` form.
+Parsing accepts full or abbreviated month names (``ian``, ``feb.``, ``mart.``,
+``sept``) -- any prefix of at least three letters -- with or without diacritics
+and in any letter case, as well as numeric dates in the usual ``DD.MM.YYYY``
+form and ISO ``YYYY-MM-DD``.
 """
 
 import datetime as _dt
@@ -16,10 +17,11 @@ MONTHS = [
 ]
 WEEKDAYS = ["luni", "marți", "miercuri", "joi", "vineri", "sâmbătă", "duminică"]
 
-_ABBREV = {"ian": 1, "feb": 2, "mar": 3, "apr": 4, "mai": 5, "iun": 6, "iul": 7,
-           "aug": 8, "sep": 9, "sept": 9, "oct": 10, "noi": 11, "nov": 11, "dec": 12}
+# Abbreviations that are not prefixes of the Romanian month name.
+_ABBREV = {"nov": 11}
 _TEXT_RE = re.compile(r"^(?:[a-z]+,?\s+)?(\d{1,2})\s+([a-z]+)\.?\s+(\d{4})$")
 _NUM_RE = re.compile(r"^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$")
+_ISO_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
 
 
 def month_name(month: int) -> str:
@@ -38,14 +40,22 @@ def format_date(value: _dt.date, weekday: bool = False) -> str:
 
 
 def _month_number(word: str) -> int | None:
-    for i, name in enumerate(MONTHS, 1):
-        if word == name:
-            return i
+    if len(word) >= 3:
+        # Three-letter prefixes are already unique (mar/mai, iun/iul).
+        for i, name in enumerate(MONTHS, 1):
+            if name.startswith(word):
+                return i
     return _ABBREV.get(word)
 
 
 def parse_date(value: str) -> _dt.date | None:
-    """Parse a Romanian date such as ``5 martie 2026`` or ``05.03.2026``; return None if invalid."""
+    """Parse a Romanian date such as ``5 martie 2026`` or ``05.03.2026``; return None if invalid.
+
+    >>> parse_date("5 mart. 2026")
+    datetime.date(2026, 3, 5)
+    >>> parse_date("2026-03-05")
+    datetime.date(2026, 3, 5)
+    """
     if not isinstance(value, str):
         return None
     text = " ".join(strip_diacritics(value).lower().split())
@@ -54,11 +64,12 @@ def parse_date(value: str) -> _dt.date | None:
         day, month, year = int(match[1]), _month_number(match[2]), int(match[3])
         if month is None:
             return None
-    else:
-        match = _NUM_RE.match(text)
-        if not match:
-            return None
+    elif match := _NUM_RE.match(text):
         day, month, year = int(match[1]), int(match[2]), int(match[3])
+    elif match := _ISO_RE.match(text):
+        year, month, day = int(match[1]), int(match[2]), int(match[3])
+    else:
+        return None
     try:
         return _dt.date(year, month, day)
     except ValueError:
