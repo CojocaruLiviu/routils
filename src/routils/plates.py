@@ -51,7 +51,13 @@ def plate_country(value: str) -> str | None:
 
 
 def format_plate(value: str) -> str:
-    """Return the plate in its usual spaced form (``CJ 12 ABC``, ``ABC 123``); raise ValueError if invalid."""
+    """Return the plate in its usual spaced form (``CJ 12 ABC``, ``ABC 123``); raise ValueError if invalid.
+
+    >>> format_plate("b123abc")
+    'B 123 ABC'
+    >>> format_plate("kba123")
+    'KBA 123'
+    """
     plate = _clean(value)
     parts = _parse_ro(plate)
     if parts:
@@ -63,6 +69,10 @@ def format_plate(value: str) -> str:
 
 
 def plate_county(value: str) -> str | None:
-    """Return the Romanian county of a RO plate (``"Cluj"`` for ``CJ 12 ABC``), else None."""
+    """Return the Romanian county of a RO plate (``"Cluj"`` for ``CJ 12 ABC``), else None.
+
+    >>> plate_county("CJ 10 XYZ")
+    'Cluj'
+    """
     parts = _parse_ro(_clean(value))
     return county_by_plate_code(parts[0]) if parts else None

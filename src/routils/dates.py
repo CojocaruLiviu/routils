@@ -32,7 +32,12 @@ def month_name(month: int) -> str:
 
 
 def format_date(value: _dt.date, weekday: bool = False) -> str:
-    """Format a date as ``5 martie 2026`` (``joi, 5 martie 2026`` with ``weekday=True``)."""
+    """Format a date as ``5 martie 2026`` (``joi, 5 martie 2026`` with ``weekday=True``).
+
+    >>> import datetime
+    >>> format_date(datetime.date(2026, 3, 5), weekday=True)
+    'joi, 5 martie 2026'
+    """
     text = f"{value.day} {MONTHS[value.month - 1]} {value.year}"
     if weekday:
         text = f"{WEEKDAYS[value.weekday()]}, {text}"

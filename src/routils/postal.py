@@ -35,7 +35,11 @@ def is_valid_postal_code(value: str, country: str | None = None) -> bool:
 
 
 def bucharest_sector(value: str) -> int | None:
-    """Return the București sector (1-6) of a Romanian postal code, or None."""
+    """Return the București sector (1-6) of a Romanian postal code, or None.
+
+    >>> bucharest_sector("030167")
+    3
+    """
     code = normalize_postal_code(value, "RO")
     if code and code[0] == "0" and "1" <= code[1] <= "6":
         return int(code[1])

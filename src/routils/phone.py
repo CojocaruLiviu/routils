@@ -39,7 +39,11 @@ def parse_phone(value: str) -> tuple[str, str] | None:
 
 
 def normalize_phone(value: str) -> str | None:
-    """Return the number in E.164 form (``+37369123456``) or ``None`` if it is not valid."""
+    """Return the number in E.164 form (``+37369123456``) or ``None`` if it is not valid.
+
+    >>> normalize_phone("069 123 456")
+    '+37369123456'
+    """
     parsed = parse_phone(value)
     if not parsed:
         return None
@@ -48,7 +52,11 @@ def normalize_phone(value: str) -> str | None:
 
 
 def format_phone(value: str) -> str | None:
-    """Return a readable international form: ``+373 69 123 456`` / ``+40 722 123 456``."""
+    """Return a readable international form: ``+373 69 123 456`` / ``+40 722 123 456``.
+
+    >>> format_phone("+40721234567")
+    '+40 721 234 567'
+    """
     parsed = parse_phone(value)
     if not parsed:
         return None
