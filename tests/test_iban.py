@@ -1,6 +1,6 @@
 import pytest
 
-from routils.iban import compact_iban, format_iban, iban_bank_code, is_valid_iban
+from routils.iban import compact_iban, format_iban, iban_bank_code, iban_check_digits, is_valid_iban, make_iban
 
 # Example IBANs published in the IBAN registry / by banks for documentation.
 VALID = [
@@ -42,3 +42,23 @@ def test_bank_code():
     assert iban_bank_code("RO49AAAA1B31007593840000") == "AAAA"
     with pytest.raises(ValueError):
         iban_bank_code("DE89370400440532013000")
+
+
+@pytest.mark.parametrize(
+    "iban",
+    ["MD24AG000225100013104168", "RO49AAAA1B31007593840000", "DE89370400440532013000", "GB82WEST12345698765432"],
+)
+def test_make_iban_round_trip(iban):
+    assert iban_check_digits(iban[:2], iban[4:]) == iban[2:4]
+    assert make_iban(iban[:2].lower(), format_iban(iban[4:])) == iban
+
+
+def test_make_iban_errors():
+    with pytest.raises(ValueError):
+        make_iban("MD", "AG00022510001310416")  # one digit short
+    with pytest.raises(ValueError):
+        iban_check_digits("M1", "AG000225100013104168")
+    with pytest.raises(ValueError):
+        iban_check_digits("MD", "AG00/0225")
+    with pytest.raises(ValueError):
+        iban_check_digits("MD", "")
