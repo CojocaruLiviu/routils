@@ -13,6 +13,7 @@ Small, dependency-free Python utilities for Romanian and Moldovan data.
 - [x] Numbers to words in Romanian: `routils.numbers.number_to_words` (with gender agreement), `needs_de`
 - [x] Money amounts in words (RON, MDL, EUR): `routils.money.amount_to_words`, `count_noun`
 - [x] Phone numbers (MD/RO): `routils.phone.normalize_phone` (E.164), `format_phone`, `is_mobile`
+- [x] Postal codes (RO/MD): `routils.postal.normalize_postal_code`, `is_valid_postal_code`, `bucharest_sector`
 - [x] Vehicle plates (RO/MD): `routils.plates.is_valid_plate`, `format_plate`, `plate_county`
 - [x] Dates in Romanian: `routils.dates.format_date`, `parse_date`, `month_name`
 - [x] Diacritics: `routils.diacritics.fix_mojibake`, `normalize_diacritics` (ş/ţ -> ș/ț), `strip_diacritics`
