@@ -5,7 +5,9 @@ Supported currencies: ``RON`` and ``MDL`` (lei / bani) and ``EUR`` (euro / euroc
 
 from decimal import ROUND_HALF_UP, Decimal
 
-from routils.numbers import needs_de, number_to_words
+from routils.plural import count_noun
+
+__all__ = ["CURRENCIES", "amount_to_words", "count_noun"]
 
 # currency -> ((singular, plural, gender) for units, (singular, plural, gender) for cents)
 CURRENCIES = {
@@ -13,20 +15,6 @@ CURRENCIES = {
     "MDL": (("leu", "lei", "m"), ("ban", "bani", "m")),
     "EUR": (("euro", "euro", "m"), ("eurocent", "eurocenți", "m")),
 }
-
-
-def count_noun(n: int, singular: str, plural: str, gender: str = "m") -> str:
-    """Return ``n`` followed by the correctly inflected noun.
-
-    >>> count_noun(1, "leu", "lei")
-    'un leu'
-    >>> count_noun(20, "leu", "lei")
-    'douăzeci de lei'
-    """
-    if n == 1:
-        return ("o " if gender == "f" else "un ") + singular
-    words = number_to_words(n, gender)
-    return f"{words} de {plural}" if needs_de(n) else f"{words} {plural}"
 
 
 def amount_to_words(amount: int | float | str | Decimal, currency: str = "RON", show_zero_cents: bool = False) -> str:
