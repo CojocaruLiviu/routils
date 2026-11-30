@@ -4,6 +4,25 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-11-30
+
+### Added
+- `routils.plural.count_noun`: counting nouns with gender agreement and the `de` rule, in words or digits.
+- `routils.durations.format_duration`: `1 zi, 3 ore și 20 de minute`.
+- `routils.vat`: VAT amounts, gross/net split and RO VAT codes; RO 21%/11% and MD 20%/8% rates.
+- `routils.cyrillic.cyrillic_to_latin`: Moldovan Cyrillic to Latin.
+- `routils.money`: `format_amount` / `parse_amount` (`1.234,56`) and `amount_in_full`.
+- `routils.iban`: `make_iban` and `iban_check_digits`.
+- `routils.dates.time_to_words`: `ora două fix`.
+- Command line interface: `python -m routils check|words|translit`.
+- The most used functions are exported from the `routils` package root.
+- Generated API reference in `docs/API.md`.
+
+### Changed
+- `parse_date` accepts any month-name prefix of three or more letters (`mart.`, `febr`) and ISO dates.
+- `routils.money.count_noun` moved to `routils.plural` (still importable from `routils.money`).
+- CI runs doctests, ruff and requires 100% line and branch coverage.
+
 ## [0.2.0] - 2026-11-30
 
 ### Added
