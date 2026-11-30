@@ -29,7 +29,7 @@ def test_invalid(value):
 def test_check_digit_remainder_ten_becomes_one():
     # find a prefix whose weighted sum is 10 mod 11 and make sure it maps to 1
     prefix = next(f"1800101{n:05d}" for n in range(100000)
-                  if sum(int(d) * int(w) for d, w in zip(f"1800101{n:05d}", "279146358279")) % 11 == 10)
+                  if sum(int(d) * int(w) for d, w in zip(f"1800101{n:05d}", "279146358279", strict=True)) % 11 == 10)
     assert cnp_check_digit(prefix) == 1
 
 

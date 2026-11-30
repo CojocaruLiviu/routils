@@ -24,3 +24,15 @@ files = ["src/routils"]
 testpaths = ["tests", "src/routils"]
 addopts = "--doctest-modules"
 pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Parametrized test tables are easier to read on one line; the en dash in the
+# diacritics tests is intentional test data.
+"tests/*" = ["E501", "RUF001"]
