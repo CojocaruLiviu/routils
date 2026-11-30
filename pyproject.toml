@@ -38,3 +38,12 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
 "tests/*" = ["E501", "RUF001"]
 # Cyrillic letters are the subject of this module, not look-alike typos.
 "src/routils/cyrillic.py" = ["RUF001", "RUF002"]
+
+[tool.coverage.run]
+source = ["routils"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 100
+exclude_also = ['if __name__ == "__main__":']

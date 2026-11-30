@@ -46,3 +46,9 @@ def test_fix_mojibake_double_encoded():
 @pytest.mark.parametrize("text", ["plain ascii", "București", "Ўзбек", ""])
 def test_fix_mojibake_leaves_clean_text(text):
     assert fix_mojibake(text) == text
+
+
+def test_mojibake_stops_after_max_rounds():
+    triple = "ș".encode().decode("cp1252").encode().decode("cp1252").encode().decode("cp1252")
+    assert fix_mojibake(triple) == "ș"
+    assert fix_mojibake(triple, max_rounds=1) != "ș"

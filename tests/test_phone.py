@@ -41,3 +41,8 @@ def test_format():
 @pytest.mark.parametrize("value, expected", [("069123456", True), ("079123456", True), ("022123456", False), ("0722123456", True), ("0212345678", False), ("x", False)])
 def test_is_mobile(value, expected):
     assert is_mobile(value) is expected
+
+
+@pytest.mark.parametrize("bad", ["+40abc123456", "+", "00373-69-12345x"])
+def test_parse_phone_rejects_letters(bad):
+    assert parse_phone(bad) is None
