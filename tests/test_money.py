@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import pytest
 
-from routils.money import amount_to_words, count_noun, format_amount, parse_amount
+from routils.money import amount_in_full, amount_to_words, count_noun, format_amount, parse_amount
 
 
 @pytest.mark.parametrize(
@@ -114,3 +114,17 @@ def test_round_trip():
 
 def test_parse_amount_no_break_space():
     assert parse_amount("1 234,56 lei") == Decimal("1234.56")
+
+
+def test_amount_in_full():
+    assert amount_in_full("0.5") == "0,50 RON (cincizeci de bani)"
+    assert amount_in_full(1, "EUR", capitalize=True) == "1,00 EUR (Un euro)"
+    assert amount_in_full("-2", "MDL") == "-2,00 MDL (minus doi lei)"
+    assert amount_in_full(Decimal("21000"), capitalize=True) == "21.000,00 RON (Douăzeci și una de mii de lei)"
+
+
+def test_amount_in_full_errors():
+    with pytest.raises(ValueError):
+        amount_in_full(1, "USD")
+    with pytest.raises(TypeError):
+        amount_in_full(1.5)
