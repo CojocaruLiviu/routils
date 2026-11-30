@@ -128,3 +128,8 @@ def test_amount_in_full_errors():
         amount_in_full(1, "USD")
     with pytest.raises(TypeError):
         amount_in_full(1.5)
+
+
+@pytest.mark.parametrize("text", ["12,", "12.", "-"])
+def test_parse_amount_dangling_separator(text):
+    assert parse_amount(text) is None

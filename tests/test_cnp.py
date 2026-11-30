@@ -37,3 +37,15 @@ def test_birth_date():
     assert cnp_birth_date("1800101221144") == dt.date(1980, 1, 1)
     assert cnp_birth_date("5011231700121") == dt.date(2001, 12, 31)
     assert cnp_birth_date("7000229700016") is None
+
+
+@pytest.mark.parametrize("bad", ["12345678901", "1234567890123", "12345678901a"])
+def test_check_digit_rejects_bad_input(bad):
+    with pytest.raises(ValueError):
+        cnp_check_digit(bad)
+
+
+def test_resident_with_impossible_date():
+    # 7/8/9 = foreign residents: the century is unknown, but 31 February is never valid
+    body = "7000231400001"[:12]
+    assert not is_valid_cnp(body + str(cnp_check_digit(body)))

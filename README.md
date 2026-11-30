@@ -36,6 +36,7 @@ python -m routils translit Кишинэу              # -> Chișinău
 python -m venv .venv
 .venv/Scripts/python -m pip install pytest   # Windows
 .venv/Scripts/python -m pytest              # unit tests + docstring examples
+.venv/Scripts/python -m pip install pytest-cov && .venv/Scripts/python -m pytest --cov   # 100% line + branch coverage required
 .venv/Scripts/python -m pip install mypy && .venv/Scripts/python -m mypy   # type check
 .venv/Scripts/python -m pip install ruff && .venv/Scripts/python -m ruff check .   # lint
 ```
