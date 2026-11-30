@@ -17,11 +17,11 @@ _MD_RE = re.compile(r"^([A-Z]{3})(\d{3})$")
 _STRIP = re.compile(r"[\s\-]")
 
 
-def _clean(value):
+def _clean(value: object) -> str:
     return _STRIP.sub("", value).upper() if isinstance(value, str) else ""
 
 
-def _parse_ro(plate: str):
+def _parse_ro(plate: str) -> tuple[str, str, str] | None:
     match = _RO_RE.match(plate)
     if not match:
         return None
@@ -35,12 +35,12 @@ def _parse_ro(plate: str):
     return county, digits, letters
 
 
-def is_valid_plate(value: str, country: str = None) -> bool:
+def is_valid_plate(value: str, country: str | None = None) -> bool:
     """Return True for a standard RO or MD plate; restrict with ``country="RO"`` or ``"MD"``."""
     return plate_country(value) is not None and country in (None, plate_country(value))
 
 
-def plate_country(value: str):
+def plate_country(value: str) -> str | None:
     """Return ``"RO"``, ``"MD"`` or None."""
     plate = _clean(value)
     if _parse_ro(plate):
@@ -62,7 +62,7 @@ def format_plate(value: str) -> str:
     raise ValueError(f"not a valid plate: {value!r}")
 
 
-def plate_county(value: str):
+def plate_county(value: str) -> str | None:
     """Return the Romanian county of a RO plate (``"Cluj"`` for ``CJ 12 ABC``), else None."""
     parts = _parse_ro(_clean(value))
     return county_by_plate_code(parts[0]) if parts else None

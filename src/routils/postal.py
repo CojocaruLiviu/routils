@@ -12,7 +12,7 @@ _MD_RE = re.compile(r"^(?:MD)?-?([2-7]\d{3})$")
 _RO_RE = re.compile(r"^(?:RO)?-?(\d{6})$")
 
 
-def normalize_postal_code(value: str, country: str = None):
+def normalize_postal_code(value: str, country: str | None = None) -> str | None:
     """Return ``"400001"`` or ``"MD-2001"``; None if invalid.
 
     A bare 4-digit code is treated as Moldovan. Pass ``country`` to require one country.
@@ -29,12 +29,12 @@ def normalize_postal_code(value: str, country: str = None):
     return None
 
 
-def is_valid_postal_code(value: str, country: str = None) -> bool:
+def is_valid_postal_code(value: str, country: str | None = None) -> bool:
     """Return True if ``value`` is a RO or MD postal code (optionally of ``country``)."""
     return normalize_postal_code(value, country) is not None
 
 
-def bucharest_sector(value: str):
+def bucharest_sector(value: str) -> int | None:
     """Return the București sector (1-6) of a Romanian postal code, or None."""
     code = normalize_postal_code(value, "RO")
     if code and code[0] == "0" and "1" <= code[1] <= "6":
