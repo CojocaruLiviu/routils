@@ -13,7 +13,7 @@ def cui_check_digit(body: str) -> int:
     """Return the check digit for a CUI without its last digit (1 to 9 digits)."""
     if not body.isdigit() or not 1 <= len(body) <= 9:
         raise ValueError("expected 1 to 9 digits")
-    total = sum(int(d) * int(k) for d, k in zip(body.zfill(9), _KEY)) * 10 % 11
+    total = sum(int(d) * int(k) for d, k in zip(body.zfill(9), _KEY, strict=True)) * 10 % 11
     return 0 if total == 10 else total
 
 

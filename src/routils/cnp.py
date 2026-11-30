@@ -20,7 +20,7 @@ def cnp_check_digit(first12: str) -> int:
     """Return the check digit for the first 12 digits of a CNP."""
     if len(first12) != 12 or not first12.isdigit():
         raise ValueError("expected exactly 12 digits")
-    rest = sum(int(d) * int(w) for d, w in zip(first12, _WEIGHTS)) % 11
+    rest = sum(int(d) * int(w) for d, w in zip(first12, _WEIGHTS, strict=True)) % 11
     return 1 if rest == 10 else rest
 
 
