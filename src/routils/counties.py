@@ -56,12 +56,12 @@ for _sector in range(1, 9):
 _BY_PLATE = {plate: name for _, plate, name in COUNTIES}
 
 
-def county_by_cnp_code(code: int):
+def county_by_cnp_code(code: int) -> str | None:
     """Return the county name for a CNP county code (1-52), or None if unknown."""
     return _BY_CNP.get(code)
 
 
-def county_by_plate_code(code: str):
+def county_by_plate_code(code: str) -> str | None:
     """Return the county name for a vehicle registration prefix such as ``"CJ"`` or ``"B"``."""
     if not isinstance(code, str):
         return None

@@ -24,7 +24,7 @@ def cnp_check_digit(first12: str) -> int:
     return 1 if rest == 10 else rest
 
 
-def cnp_birth_date(value: str):
+def cnp_birth_date(value: str) -> _dt.date | None:
     """Return the date of birth encoded in a CNP, or None if it cannot be determined.
 
     For residents and foreigners (S = 7, 8, 9) the century is not encoded, so None is returned.
@@ -60,7 +60,7 @@ def is_valid_cnp(value: str) -> bool:
     return cnp_check_digit(cnp[:12]) == int(cnp[12])
 
 
-def cnp_county(value: str):
+def cnp_county(value: str) -> str | None:
     """Return the county name encoded in a valid CNP.
 
     Returns ``"fără județ"`` for code 70 and None for an invalid CNP.

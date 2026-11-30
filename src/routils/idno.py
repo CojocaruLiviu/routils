@@ -21,7 +21,7 @@ def is_valid_idno(value: str) -> bool:
     return idnp_check_digit(digits[:12]) == int(digits[12])
 
 
-def md_code_kind(value: str):
+def md_code_kind(value: str) -> str | None:
     """Classify a Moldovan 13-digit code: ``"IDNO"`` (company), ``"IDNP"`` (person) or ``None``."""
     if is_valid_idno(value):
         return "IDNO"

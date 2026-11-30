@@ -29,7 +29,7 @@ def count_noun(n: int, singular: str, plural: str, gender: str = "m") -> str:
     return f"{words} de {plural}" if needs_de(n) else f"{words} {plural}"
 
 
-def amount_to_words(amount, currency: str = "RON", show_zero_cents: bool = False) -> str:
+def amount_to_words(amount: int | float | str | Decimal, currency: str = "RON", show_zero_cents: bool = False) -> str:
     """Spell a money amount in Romanian.
 
     ``amount`` may be an int, a :class:`~decimal.Decimal` or a numeric string;

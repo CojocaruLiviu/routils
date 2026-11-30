@@ -37,14 +37,14 @@ def format_date(value: _dt.date, weekday: bool = False) -> str:
     return text
 
 
-def _month_number(word: str):
+def _month_number(word: str) -> int | None:
     for i, name in enumerate(MONTHS, 1):
         if word == name:
             return i
     return _ABBREV.get(word)
 
 
-def parse_date(value: str):
+def parse_date(value: str) -> _dt.date | None:
     """Parse a Romanian date such as ``5 martie 2026`` or ``05.03.2026``; return None if invalid."""
     if not isinstance(value, str):
         return None

@@ -13,7 +13,7 @@ _MOBILE_PREFIX = {"MD": ("6", "7"), "RO": ("7",)}
 _STRIP = re.compile(r"[\s.\-()/]")
 
 
-def parse_phone(value: str):
+def parse_phone(value: str) -> tuple[str, str] | None:
     """Return ``(country, national_number)`` or ``None`` if ``value`` is not an MD/RO number."""
     if not isinstance(value, str):
         return None
@@ -38,7 +38,7 @@ def parse_phone(value: str):
     return None
 
 
-def normalize_phone(value: str):
+def normalize_phone(value: str) -> str | None:
     """Return the number in E.164 form (``+37369123456``) or ``None`` if it is not valid."""
     parsed = parse_phone(value)
     if not parsed:
@@ -47,7 +47,7 @@ def normalize_phone(value: str):
     return f"+{COUNTRIES[country][0]}{national}"
 
 
-def format_phone(value: str):
+def format_phone(value: str) -> str | None:
     """Return a readable international form: ``+373 69 123 456`` / ``+40 722 123 456``."""
     parsed = parse_phone(value)
     if not parsed:
@@ -62,4 +62,7 @@ def format_phone(value: str):
 def is_mobile(value: str) -> bool:
     """Return True for Moldovan (6x, 7x) and Romanian (7x) mobile numbers."""
     parsed = parse_phone(value)
-    return bool(parsed) and parsed[1].startswith(_MOBILE_PREFIX[parsed[0]])
+    if parsed is None:
+        return False
+    country, national = parsed
+    return national.startswith(_MOBILE_PREFIX[country])
