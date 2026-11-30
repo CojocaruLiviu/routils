@@ -2,7 +2,7 @@ import datetime as dt
 
 import pytest
 
-from routils.dates import format_date, month_name, parse_date
+from routils.dates import format_date, month_name, parse_date, time_to_words
 
 
 def test_month_name():
@@ -53,3 +53,31 @@ def test_roundtrip():
     for _ in range(366):
         assert parse_date(format_date(day, weekday=True)) == day
         day += dt.timedelta(days=1)
+
+
+@pytest.mark.parametrize(
+    ("hour", "minute", "expected"),
+    [
+        (0, 0, "ora zero fix"),
+        (1, 1, "ora unu și un minut"),
+        (2, 0, "ora două fix"),
+        (12, 15, "ora douăsprezece și cincisprezece minute"),
+        (14, 30, "ora paisprezece și treizeci de minute"),
+        (21, 2, "ora douăzeci și unu și două minute"),
+        (22, 10, "ora douăzeci și două și zece minute"),
+        (11, 0, "ora unsprezece fix"),
+        (23, 59, "ora douăzeci și trei și cincizeci și nouă de minute"),
+    ],
+)
+def test_time_to_words(hour, minute, expected):
+    assert time_to_words(dt.time(hour, minute)) == expected
+
+
+def test_time_digits():
+    assert time_to_words(dt.time(7, 0), words=False) == "ora 7 fix"
+    assert time_to_words(dt.time(9, 20), words=False) == "ora 9 și 20 de minute"
+
+
+def test_time_type_error():
+    with pytest.raises(TypeError):
+        time_to_words("14:30")
