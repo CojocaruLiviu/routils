@@ -13,6 +13,7 @@ from routils.cyrillic import cyrillic_to_latin
 from routils.dates import format_date, parse_date, time_to_words
 from routils.diacritics import fix_mojibake, normalize_diacritics, strip_diacritics
 from routils.durations import format_duration
+from routils.holidays import is_holiday
 from routils.iban import format_iban, is_valid_iban, make_iban
 from routils.idno import is_valid_idno
 from routils.idnp import is_valid_idnp
@@ -41,6 +42,7 @@ __all__ = [
     "format_iban",
     "format_phone",
     "format_plate",
+    "is_holiday",
     "is_valid_cnp",
     "is_valid_cui",
     "is_valid_iban",
