@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-01
+
+### Added
+- `routils.holidays`: public holidays of Romania and Moldova (`holidays`, `is_holiday`, `holiday_name`) and `orthodox_easter`.
+- `routils.workdays`: `is_working_day`, `add_working_days`, `next_working_day`, `working_days_between`.
+- `routils.ordinals.ordinal`: `primul`, `al doilea`, `a doua`, `al 21-lea`.
+- `routils.names`: `capitalize_name` (`ION POPESCU-IONESCU` -> `Ion Popescu-Ionescu`) and `initials`.
+- `routils.slugs.slugify`: ASCII slugs from Romanian and Moldovan Cyrillic text.
+- Command line: `holidays`, `workdays` and `ordinal` commands.
+- New functions exported from the package root: `is_holiday`, `is_working_day`, `add_working_days`,
+  `working_days_between`, `ordinal`, `capitalize_name`, `slugify`.
+
+### Fixed
+- The coverage data file is no longer tracked in git.
+
 ## [0.3.0] - 2026-11-30
 
 ### Added

@@ -29,7 +29,7 @@ from routils.slugs import slugify
 from routils.vat import add_vat, split_gross, vat_amount
 from routils.workdays import add_working_days, is_working_day, working_days_between
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "add_vat",
