@@ -21,6 +21,7 @@ Generated from the docstrings by `scripts/gen_docs.py`; do not edit by hand.
 - [`routils.plates`](#routilsplates)
 - [`routils.plural`](#routilsplural)
 - [`routils.postal`](#routilspostal)
+- [`routils.slugs`](#routilsslugs)
 - [`routils.vat`](#routilsvat)
 - [`routils.workdays`](#routilsworkdays)
 
@@ -610,6 +611,28 @@ Return True if ``value`` is a RO or MD postal code (optionally of ``country``).
 Return ``"400001"`` or ``"MD-2001"``; None if invalid.
 
 A bare 4-digit code is treated as Moldovan. Pass ``country`` to require one country.
+
+## routils.slugs
+
+URL and file-name slugs from Romanian text: ``Ștefan cel Mare, nr. 12`` -> ``stefan-cel-mare-nr-12``.
+
+Diacritics are removed, Moldovan Cyrillic is transliterated first
+(``Кишинэу`` -> ``chisinau``) and every run of other characters becomes a single
+separator.
+
+### `slugify(text: str, separator: str = '-', max_length: int | None = None) -> str`
+
+Return an ASCII, lowercase slug of ``text``.
+
+With ``max_length`` the slug is cut at a word boundary when possible, so a
+word is never split unless it is longer than the limit on its own.
+
+>>> slugify("Ștefan cel Mare și Sfânt, nr. 12")
+'stefan-cel-mare-si-sfant-nr-12'
+>>> slugify("Кишинэу 2026")
+'chisinau-2026'
+>>> slugify("Raport anual: venituri și cheltuieli", "_", max_length=20)
+'raport_anual'
 
 ## routils.vat
 

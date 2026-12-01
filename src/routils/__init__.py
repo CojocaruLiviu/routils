@@ -25,6 +25,7 @@ from routils.phone import format_phone, normalize_phone
 from routils.plates import format_plate, is_valid_plate
 from routils.plural import count_noun
 from routils.postal import is_valid_postal_code, normalize_postal_code
+from routils.slugs import slugify
 from routils.vat import add_vat, split_gross, vat_amount
 from routils.workdays import add_working_days, is_working_day, working_days_between
 
@@ -64,6 +65,7 @@ __all__ = [
     "ordinal",
     "parse_amount",
     "parse_date",
+    "slugify",
     "split_gross",
     "strip_diacritics",
     "time_to_words",
