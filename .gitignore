@@ -4,3 +4,9 @@ __pycache__/
 .pytest_cache/
 dist/
 build/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.mypy_cache/
+.ruff_cache/
