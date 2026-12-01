@@ -40,6 +40,48 @@ def test_translit(capsys):
     assert capsys.readouterr().out == "Ștefan cel Mare\n"
 
 
+def test_holidays(capsys):
+    assert main(["holidays", "2027", "--country", "md"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 13
+    assert lines[0] == "2027-01-01  vineri    Anul Nou"
+    assert lines[6] == "2027-05-03  luni      Paștele"
+
+
+@pytest.mark.parametrize("argv", [["holidays", "2016"], ["holidays", "2026", "--country", "UA"]])
+def test_holidays_invalid(argv):
+    with pytest.raises(SystemExit) as exc:
+        main(argv)
+    assert exc.value.code == 2
+
+
+def test_workdays(capsys):
+    assert main(["workdays", "1.12.2026", "2026-12-31"]) == 0
+    assert capsys.readouterr().out.split() == ["21"]
+    main(["workdays", "1 decembrie 2026", "31 decembrie 2026", "--country", "MD"])
+    assert capsys.readouterr().out.split() == ["22"]
+
+
+@pytest.mark.parametrize("argv", [["workdays", "ieri", "2026-12-31"], ["workdays", "2026-12-31", "2026-12-01"]])
+def test_workdays_invalid(argv):
+    with pytest.raises(SystemExit) as exc:
+        main(argv)
+    assert exc.value.code == 2
+
+
+def test_ordinal(capsys):
+    main(["ordinal", "2"])
+    main(["ordinal", "2", "--gender", "f"])
+    main(["ordinal", "21", "--digits"])
+    assert capsys.readouterr().out.splitlines() == ["al doilea", "a doua", "al 21-lea"]
+
+
+def test_ordinal_invalid():
+    with pytest.raises(SystemExit) as exc:
+        main(["ordinal", "0"])
+    assert exc.value.code == 2
+
+
 def test_python_m():
     out = subprocess.run(
         [sys.executable, "-m", "routils", "check", "RO14399840"],

@@ -45,6 +45,9 @@ The most used functions are exported from `routils` itself; the rest are in the 
 python -m routils check 1800101221144          # -> CNP
 python -m routils words 123.50 --currency MDL   # -> o sută douăzeci și trei de lei și cincizeci de bani
 python -m routils translit Кишинэу              # -> Chișinău
+python -m routils holidays 2027 --country MD    # -> 2027-01-01  vineri    Anul Nou ...
+python -m routils workdays 1.12.2026 31.12.2026 # -> 21
+python -m routils ordinal 2 --gender f          # -> a doua
 ```
 
 ## Development
