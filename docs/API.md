@@ -15,6 +15,7 @@ Generated from the docstrings by `scripts/gen_docs.py`; do not edit by hand.
 - [`routils.idnp`](#routilsidnp)
 - [`routils.money`](#routilsmoney)
 - [`routils.numbers`](#routilsnumbers)
+- [`routils.ordinals`](#routilsordinals)
 - [`routils.phone`](#routilsphone)
 - [`routils.plates`](#routilsplates)
 - [`routils.plural`](#routilsplural)
@@ -428,6 +429,35 @@ Spell the integer ``n`` in Romanian.
 'o mie două sute treizeci și patru'
 >>> number_to_words(22, gender="f")
 'douăzeci și două'
+
+## routils.ordinals
+
+Ordinal numbers in Romanian: ``primul``, ``al doilea``, ``a doua``, ``al 21-lea``.
+
+The ordinal is built from the cardinal (:func:`routils.numbers.number_to_words`)
+by changing its last word: the masculine/neuter form is ``al`` + cardinal +
+``-lea`` (``al optulea``, ``al o sutălea``), the feminine form is ``a`` +
+cardinal + ``-a`` (``a opta``, ``a o suta``). One is ``primul`` / ``prima``,
+except at the end of a compound number (``al douăzeci și unulea``,
+``a douăzeci și una``).
+
+### `ordinal(n: int, gender: str = 'm', digits: bool = False) -> str`
+
+Return the Romanian ordinal of ``n`` (1 to 999 999).
+
+``gender`` is ``"m"``, ``"f"`` or ``"n"`` (neuter uses the masculine form).
+With ``digits=True`` the number stays in digits: ``al 2-lea``, ``a 2-a``.
+
+>>> ordinal(1), ordinal(1, "f")
+('primul', 'prima')
+>>> ordinal(2), ordinal(2, "f")
+('al doilea', 'a doua')
+>>> ordinal(21), ordinal(21, "f")
+('al douăzeci și unulea', 'a douăzeci și una')
+>>> ordinal(100, "f"), ordinal(1000)
+('a o suta', 'al o miilea')
+>>> ordinal(12, "f", digits=True)
+'a 12-a'
 
 ## routils.phone
 

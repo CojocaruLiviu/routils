@@ -19,6 +19,7 @@ from routils.idno import is_valid_idno
 from routils.idnp import is_valid_idnp
 from routils.money import amount_in_full, amount_to_words, format_amount, parse_amount
 from routils.numbers import number_to_words
+from routils.ordinals import ordinal
 from routils.phone import format_phone, normalize_phone
 from routils.plates import format_plate, is_valid_plate
 from routils.plural import count_noun
@@ -58,6 +59,7 @@ __all__ = [
     "normalize_phone",
     "normalize_postal_code",
     "number_to_words",
+    "ordinal",
     "parse_amount",
     "parse_date",
     "split_gross",
