@@ -18,6 +18,7 @@ from routils.iban import format_iban, is_valid_iban, make_iban
 from routils.idno import is_valid_idno
 from routils.idnp import is_valid_idnp
 from routils.money import amount_in_full, amount_to_words, format_amount, parse_amount
+from routils.names import capitalize_name
 from routils.numbers import number_to_words
 from routils.ordinals import ordinal
 from routils.phone import format_phone, normalize_phone
@@ -34,6 +35,7 @@ __all__ = [
     "add_working_days",
     "amount_in_full",
     "amount_to_words",
+    "capitalize_name",
     "cnp_birth_date",
     "cnp_county",
     "count_noun",
