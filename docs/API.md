@@ -9,6 +9,7 @@ Generated from the docstrings by `scripts/gen_docs.py`; do not edit by hand.
 - [`routils.dates`](#routilsdates)
 - [`routils.diacritics`](#routilsdiacritics)
 - [`routils.durations`](#routilsdurations)
+- [`routils.holidays`](#routilsholidays)
 - [`routils.iban`](#routilsiban)
 - [`routils.idno`](#routilsidno)
 - [`routils.idnp`](#routilsidnp)
@@ -212,6 +213,58 @@ Counts are written in digits by default, in words with ``words=True``.
 'o zi, trei ore și douăzeci de minute'
 >>> format_duration(90061, max_units=2)
 '1 zi și 1 oră'
+
+## routils.holidays
+
+Public holidays in Romania and Moldova, including Orthodox Easter.
+
+Romania: Codul muncii, art. 139, with the days added since 2017 (24 ianuarie
+and 1 iunie from 2017, Vinerea Mare from 2018, 6 and 7 ianuarie from 2024).
+Moldova: Codul muncii, art. 111.
+
+Both countries follow the Orthodox (Julian) Easter. Holidays that fall on a
+weekend are not moved. Years before 2017 are not supported, because the lists
+changed several times before then.
+
+### `holiday_name(value: datetime.date, country: str = 'RO') -> str | None`
+
+Return the name of the holiday on ``value``, or ``None`` on an ordinary day.
+
+>>> import datetime
+>>> holiday_name(datetime.date(2026, 12, 1))
+'Ziua Națională a României'
+>>> holiday_name(datetime.date(2026, 8, 31), "MD")
+'Limba noastră'
+
+### `holidays(year: int, country: str = 'RO') -> list[tuple[datetime.date, str]]`
+
+Return the public holidays of ``year`` as sorted ``(date, name)`` pairs.
+
+>>> [d.isoformat() for d, _ in holidays(2026, "MD")][:4]
+['2026-01-01', '2026-01-07', '2026-01-08', '2026-03-08']
+>>> len(holidays(2026, "RO"))
+17
+
+### `is_holiday(value: datetime.date, country: str = 'RO') -> bool`
+
+Return ``True`` when ``value`` is a public holiday in ``country``.
+
+>>> import datetime
+>>> is_holiday(datetime.date(2026, 4, 10))  # Vinerea Mare
+True
+>>> is_holiday(datetime.date(2026, 4, 10), "MD")
+False
+
+### `orthodox_easter(year: int) -> datetime.date`
+
+Return the date of Orthodox Easter in ``year`` (Gregorian calendar).
+
+Meeus' Julian algorithm, shifted by the Julian--Gregorian difference.
+
+>>> orthodox_easter(2026)
+datetime.date(2026, 4, 12)
+>>> orthodox_easter(2027)
+datetime.date(2027, 5, 2)
 
 ## routils.iban
 
