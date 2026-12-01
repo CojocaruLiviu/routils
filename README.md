@@ -12,6 +12,7 @@ Small, dependency-free Python utilities for Romanian and Moldovan data.
 - [x] VAT (RO/MD): `routils.vat.add_vat`, `split_gross`, `vat_amount`, `vat_rate`, `format_vat_code` (`RO14399840`)
 - [x] IBAN validation for MD and RO accounts: `routils.iban.is_valid_iban`, `format_iban`, `iban_bank_code`, `make_iban`, `iban_check_digits`
 - [x] Numbers to words in Romanian: `routils.numbers.number_to_words` (with gender agreement), `needs_de`
+- [x] Ordinal numbers: `routils.ordinals.ordinal` (`al doilea`, `a doua`, `al 21-lea`)
 - [x] Counting nouns: `routils.plural.count_noun` (`două ore`, `20 de zile`)
 - [x] Money (RON, MDL, EUR): `routils.money.amount_to_words`, `format_amount` (`1.234,56`), `parse_amount`, `amount_in_full` (`100,00 RON (o sută de lei)`)
 - [x] Phone numbers (MD/RO): `routils.phone.normalize_phone` (E.164), `format_phone`, `is_mobile`
