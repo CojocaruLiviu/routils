@@ -6,6 +6,10 @@ Commands:
   IDNO, CUI, IBAN, phone, plate, postal code); exit status 1 if none.
 * ``words AMOUNT [--currency RON|MDL|EUR]`` -- spell a money amount.
 * ``translit TEXT`` -- Moldovan Cyrillic to Latin.
+* ``holidays YEAR [--country RO|MD]`` -- list the public holidays of a year.
+* ``workdays START END [--country RO|MD]`` -- count working days, both ends
+  included; dates as ``1.12.2026``, ``2026-12-01`` or ``1 decembrie 2026``.
+* ``ordinal N [--gender m|f|n] [--digits]`` -- ``al doilea``, ``a doua``.
 """
 
 import argparse
@@ -15,13 +19,18 @@ from collections.abc import Callable, Sequence
 from routils.cnp import is_valid_cnp
 from routils.cui import is_valid_cui
 from routils.cyrillic import cyrillic_to_latin
+from routils.dates import WEEKDAYS, parse_date
+from routils.holidays import COUNTRIES, holidays
 from routils.iban import is_valid_iban
 from routils.idno import is_valid_idno
 from routils.idnp import is_valid_idnp
 from routils.money import CURRENCIES, amount_to_words
+from routils.numbers import GENDERS
+from routils.ordinals import ordinal
 from routils.phone import normalize_phone
 from routils.plates import is_valid_plate
 from routils.postal import is_valid_postal_code
+from routils.workdays import working_days_between
 
 CHECKS: list[tuple[str, Callable[[str], bool]]] = [
     ("CNP", is_valid_cnp),
@@ -50,6 +59,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_words.add_argument("--currency", default="RON", choices=sorted(CURRENCIES))
     p_tr = sub.add_parser("translit", help="Moldovan Cyrillic to Latin")
     p_tr.add_argument("text", nargs="+")
+    p_hol = sub.add_parser("holidays", help="list the public holidays of a year")
+    p_hol.add_argument("year", type=int)
+    p_hol.add_argument("--country", default="RO", type=str.upper, choices=COUNTRIES)
+    p_work = sub.add_parser("workdays", help="count working days between two dates (both included)")
+    p_work.add_argument("start")
+    p_work.add_argument("end")
+    p_work.add_argument("--country", default="RO", type=str.upper, choices=COUNTRIES)
+    p_ord = sub.add_parser("ordinal", help="Romanian ordinal number")
+    p_ord.add_argument("n", type=int)
+    p_ord.add_argument("--gender", default="m", choices=GENDERS)
+    p_ord.add_argument("--digits", action="store_true")
     args = parser.parse_args(argv)
 
     if args.command == "check":
@@ -61,6 +81,29 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(amount_to_words(args.amount, args.currency))
         except (ArithmeticError, ValueError):
             parser.error(f"invalid amount: {args.amount!r}")
+        return 0
+    if args.command == "holidays":
+        try:
+            days = holidays(args.year, args.country)
+        except ValueError as error:
+            parser.error(str(error))
+        for day, name in days:
+            print(f"{day.isoformat()}  {WEEKDAYS[day.weekday()]:<9} {name}")
+        return 0
+    if args.command == "workdays":
+        start, end = parse_date(args.start), parse_date(args.end)
+        if start is None or end is None:
+            parser.error("dates must look like 1.12.2026, 2026-12-01 or 1 decembrie 2026")
+        try:
+            print(working_days_between(start, end, args.country))
+        except ValueError as error:
+            parser.error(str(error))
+        return 0
+    if args.command == "ordinal":
+        try:
+            print(ordinal(args.n, args.gender, args.digits))
+        except ValueError as error:
+            parser.error(str(error))
         return 0
     print(cyrillic_to_latin(" ".join(args.text)))
     return 0
