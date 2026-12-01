@@ -20,6 +20,7 @@ Generated from the docstrings by `scripts/gen_docs.py`; do not edit by hand.
 - [`routils.plural`](#routilsplural)
 - [`routils.postal`](#routilspostal)
 - [`routils.vat`](#routilsvat)
+- [`routils.workdays`](#routilsworkdays)
 
 ## routils.cnp
 
@@ -589,3 +590,51 @@ Return the VAT percent for ``country`` (``"RO"``/``"MD"``) and ``kind``.
 
 >>> vat_rate("RO")
 Decimal('21')
+
+## routils.workdays
+
+Working days in Romania and Moldova: weekdays that are not public holidays.
+
+Saturdays and Sundays are days off; so are the holidays from
+:mod:`routils.holidays`. One-off government decisions (bridge days moved to a
+Saturday, for example) are not included.
+
+### `add_working_days(value: datetime.date, days: int, country: str = 'RO') -> datetime.date`
+
+Move ``days`` working days forward (or backward when negative) from ``value``.
+
+``value`` itself is never counted, so ``days=0`` returns it unchanged.
+
+>>> import datetime
+>>> add_working_days(datetime.date(2026, 4, 9), 1)   # Thursday before Easter
+datetime.date(2026, 4, 14)
+>>> add_working_days(datetime.date(2026, 4, 14), -1)
+datetime.date(2026, 4, 9)
+
+### `is_working_day(value: datetime.date, country: str = 'RO') -> bool`
+
+Return ``True`` when ``value`` is a working day in ``country``.
+
+>>> import datetime
+>>> is_working_day(datetime.date(2026, 12, 1))   # Ziua Națională
+False
+>>> is_working_day(datetime.date(2026, 12, 1), "MD")
+True
+
+### `next_working_day(value: datetime.date, country: str = 'RO') -> datetime.date`
+
+Return the first working day strictly after ``value``.
+
+>>> import datetime
+>>> next_working_day(datetime.date(2026, 12, 24))
+datetime.date(2026, 12, 28)
+
+### `working_days_between(start: datetime.date, end: datetime.date, country: str = 'RO') -> int`
+
+Count the working days from ``start`` to ``end``, both included.
+
+>>> import datetime
+>>> working_days_between(datetime.date(2026, 12, 1), datetime.date(2026, 12, 31))
+21
+>>> working_days_between(datetime.date(2026, 12, 1), datetime.date(2026, 12, 31), "MD")
+22
