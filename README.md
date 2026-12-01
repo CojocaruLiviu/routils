@@ -22,6 +22,7 @@ Small, dependency-free Python utilities for Romanian and Moldovan data.
 - [x] Durations in Romanian: `routils.durations.format_duration` (`2 ore și 5 minute`)
 - [x] Public holidays (RO/MD): `routils.holidays.holidays`, `is_holiday`, `holiday_name`, `orthodox_easter`
 - [x] Working days (RO/MD): `routils.workdays.is_working_day`, `add_working_days`, `next_working_day`, `working_days_between`
+- [x] Person names: `routils.names.capitalize_name` (`ION POPESCU-IONESCU` -> `Ion Popescu-Ionescu`), `initials`
 - [x] Diacritics: `routils.diacritics.fix_mojibake`, `normalize_diacritics` (ş/ţ -> ș/ț), `strip_diacritics`
 - [x] Moldovan Cyrillic to Latin: `routils.cyrillic.cyrillic_to_latin` (`Кишинэу` -> `Chișinău`)
 

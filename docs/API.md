@@ -14,6 +14,7 @@ Generated from the docstrings by `scripts/gen_docs.py`; do not edit by hand.
 - [`routils.idno`](#routilsidno)
 - [`routils.idnp`](#routilsidnp)
 - [`routils.money`](#routilsmoney)
+- [`routils.names`](#routilsnames)
 - [`routils.numbers`](#routilsnumbers)
 - [`routils.ordinals`](#routilsordinals)
 - [`routils.phone`](#routilsphone)
@@ -400,6 +401,41 @@ thousands separator (``1.500`` is one thousand five hundred).
 
 >>> parse_amount("1.234,56 lei")
 Decimal('1234.56')
+
+## routils.names
+
+Person names: ``ION POPESCU-IONESCU`` -> ``Ion Popescu-Ionescu``.
+
+Names exported from registries and forms often arrive in capitals, in
+lowercase or with old cedilla diacritics. :func:`capitalize_name` fixes the
+letter case of every part (also after ``-`` and ``'``), keeps particles such as
+``de`` or ``van`` lowercase inside a name and normalizes ``ş``/``ţ`` to ``ș``/``ț``.
+
+### `capitalize_name(value: str) -> str`
+
+Return ``value`` with each part of the name capitalized.
+
+Extra whitespace is collapsed; particles stay lowercase unless they start the name.
+
+>>> capitalize_name("ION POPESCU-IONESCU")
+'Ion Popescu-Ionescu'
+>>> capitalize_name("  ŞTEFAN   ŢURCANU ")
+'Ștefan Țurcanu'
+>>> capitalize_name("MARIA DE LA VRANCEA")
+'Maria de la Vrancea'
+>>> capitalize_name("o'brien")
+"O'Brien"
+
+### `initials(value: str) -> str`
+
+Return the initials of a name, one per word and per hyphenated part.
+
+Particles are skipped.
+
+>>> initials("ion popescu-ionescu")
+'I.P.I.'
+>>> initials("Maria de la Vrancea")
+'M.V.'
 
 ## routils.numbers
 
