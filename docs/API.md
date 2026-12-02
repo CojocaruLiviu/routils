@@ -8,6 +8,7 @@ Generated from the docstrings by `scripts/gen_docs.py`; do not edit by hand.
 - [`routils.cyrillic`](#routilscyrillic)
 - [`routils.dates`](#routilsdates)
 - [`routils.diacritics`](#routilsdiacritics)
+- [`routils.districts`](#routilsdistricts)
 - [`routils.durations`](#routilsdurations)
 - [`routils.holidays`](#routilsholidays)
 - [`routils.iban`](#routilsiban)
@@ -196,6 +197,33 @@ Replace cedilla ş/ţ (and capitals) with comma-below ș/ț.
 ### `strip_diacritics(text: str) -> str`
 
 Remove diacritics, keeping the base letters.
+
+## routils.districts
+
+Administrative units of the Republic of Moldova: 32 districts (raioane),
+the municipalities with district status and the autonomous territorial unit
+of Găgăuzia.
+
+Each entry is ``(name, kind, seat)`` where ``kind`` is ``"raion"``,
+``"municipiu"`` or ``"UTA"``. Names use the official Moldovan spelling with
+``î`` inside words (``Hîncești``, ``Rîșcani``); lookups also accept ``â``,
+missing diacritics, any case and a leading ``raionul``/``municipiul``.
+
+### `district_seat(name: str) -> str | None`
+
+Return the seat (centrul raional) of a district, e.g. ``Cocieri`` for Dubăsari.
+
+>>> district_seat("Dubasari")
+'Cocieri'
+
+### `find_district(name: str) -> tuple[str, str, str] | None`
+
+Return the ``(name, kind, seat)`` entry for a district name, or None.
+
+>>> find_district("raionul hancesti")
+('Hîncești', 'raion', 'Hîncești')
+>>> find_district("Gagauzia")
+('Găgăuzia', 'UTA', 'Comrat')
 
 ## routils.durations
 
