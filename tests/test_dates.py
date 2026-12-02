@@ -94,3 +94,22 @@ def test_time_type_error():
 )
 def test_format_date_first_as_word(day, weekday, expected):
     assert format_date(day, weekday=weekday, first_as_word=True) == expected
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("întâi decembrie 2026", dt.date(2026, 12, 1)),
+        ("Întîi Mai 2027", dt.date(2027, 5, 1)),  # Moldovan spelling with î
+        ("intai ian. 2027", dt.date(2027, 1, 1)),
+        ("marți, întâi decembrie 2026", dt.date(2026, 12, 1)),
+        ("întâia decembrie 2026", None),
+    ],
+)
+def test_parse_date_intai(text, expected):
+    assert parse_date(text) == expected
+
+
+def test_format_parse_round_trip_first_as_word():
+    day = dt.date(2026, 6, 1)
+    assert parse_date(format_date(day, weekday=True, first_as_word=True)) == day

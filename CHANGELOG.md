@@ -12,7 +12,8 @@ All notable changes to this project are documented here. The format follows
 - `routils.districts`: the 32 districts of Moldova, the municipalities and Găgăuzia, with `find_district` and `district_seat`.
 - `amount_to_words` and the `words` command support `USD` (dolari / cenți) and `UAH` (grivne / copeici);
   `parse_amount` accepts the `USD`, `$`, `UAH` and `₴` suffixes.
-- `format_date(..., first_as_word=True)` writes the first of the month as `întâi decembrie 2026`.
+- `format_date(..., first_as_word=True)` writes the first of the month as `întâi decembrie 2026`;
+  `parse_date` reads it back (`întâi`/`întîi`).
 
 ## [0.4.0] - 2026-12-01
 

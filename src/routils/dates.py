@@ -21,7 +21,7 @@ WEEKDAYS = ["luni", "marți", "miercuri", "joi", "vineri", "sâmbătă", "dumini
 
 # Abbreviations that are not prefixes of the Romanian month name.
 _ABBREV = {"nov": 11}
-_TEXT_RE = re.compile(r"^(?:[a-z]+,?\s+)?(\d{1,2})\s+([a-z]+)\.?\s+(\d{4})$")
+_TEXT_RE = re.compile(r"^(?:[a-z]+,?\s+)?(\d{1,2}|intai|intii)\s+([a-z]+)\.?\s+(\d{4})$")
 _NUM_RE = re.compile(r"^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$")
 _ISO_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
 
@@ -68,13 +68,16 @@ def parse_date(value: str) -> _dt.date | None:
     datetime.date(2026, 3, 5)
     >>> parse_date("2026-03-05")
     datetime.date(2026, 3, 5)
+    >>> parse_date("întâi decembrie 2026")
+    datetime.date(2026, 12, 1)
     """
     if not isinstance(value, str):
         return None
     text = " ".join(strip_diacritics(value).lower().split())
     match = _TEXT_RE.match(text)
     if match:
-        day, month, year = int(match[1]), _month_number(match[2]), int(match[3])
+        day = 1 if match[1].startswith("int") else int(match[1])
+        month, year = _month_number(match[2]), int(match[3])
         if month is None:
             return None
     elif match := _NUM_RE.match(text):
