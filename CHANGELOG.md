@@ -14,6 +14,7 @@ All notable changes to this project are documented here. The format follows
   `parse_amount` accepts the `USD`, `$`, `UAH` and `₴` suffixes.
 - `format_date(..., first_as_word=True)` writes the first of the month as `întâi decembrie 2026`;
   `parse_date` reads it back (`întâi`/`întîi`).
+- Command line: `vat` prints net, VAT and total (`--gross`, `--reduced`, `--rate`, `--country`).
 
 ## [0.4.0] - 2026-12-01
 

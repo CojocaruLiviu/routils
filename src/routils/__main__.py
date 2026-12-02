@@ -10,11 +10,14 @@ Commands:
 * ``workdays START END [--country RO|MD]`` -- count working days, both ends
   included; dates as ``1.12.2026``, ``2026-12-01`` or ``1 decembrie 2026``.
 * ``ordinal N [--gender m|f|n] [--digits]`` -- ``al doilea``, ``a doua``.
+* ``vat AMOUNT [--country RO|MD] [--reduced | --rate PERCENT] [--gross]`` --
+  net, VAT and total for a net amount (or split a gross amount with ``--gross``).
 """
 
 import argparse
 import sys
 from collections.abc import Callable, Sequence
+from decimal import Decimal
 
 from routils.cnp import is_valid_cnp
 from routils.cui import is_valid_cui
@@ -24,12 +27,13 @@ from routils.holidays import COUNTRIES, holidays
 from routils.iban import is_valid_iban
 from routils.idno import is_valid_idno
 from routils.idnp import is_valid_idnp
-from routils.money import CURRENCIES, amount_to_words
+from routils.money import CURRENCIES, amount_to_words, format_amount, parse_amount
 from routils.numbers import GENDERS
 from routils.ordinals import ordinal
 from routils.phone import normalize_phone
 from routils.plates import is_valid_plate
 from routils.postal import is_valid_postal_code
+from routils.vat import split_gross, vat_amount, vat_rate
 from routils.workdays import working_days_between
 
 CHECKS: list[tuple[str, Callable[[str], bool]]] = [
@@ -70,6 +74,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_ord.add_argument("n", type=int)
     p_ord.add_argument("--gender", default="m", choices=GENDERS)
     p_ord.add_argument("--digits", action="store_true")
+    p_vat = sub.add_parser("vat", help="net, VAT and total for an amount")
+    p_vat.add_argument("amount")
+    p_vat.add_argument("--country", default="RO", type=str.upper, choices=COUNTRIES)
+    rate_group = p_vat.add_mutually_exclusive_group()
+    rate_group.add_argument("--reduced", action="store_true", help="use the reduced rate of the country")
+    rate_group.add_argument("--rate", help="VAT percent, overrides --country")
+    p_vat.add_argument("--gross", action="store_true", help="AMOUNT already includes VAT")
     args = parser.parse_args(argv)
 
     if args.command == "check":
@@ -104,6 +115,20 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(ordinal(args.n, args.gender, args.digits))
         except ValueError as error:
             parser.error(str(error))
+        return 0
+    if args.command == "vat":
+        amount = parse_amount(args.amount)
+        kind = "reduced" if args.reduced else "standard"
+        rate = parse_amount(args.rate) if args.rate else vat_rate(args.country, kind)
+        if amount is None or rate is None or rate < 0:
+            parser.error("amount must be a number and rate a non-negative number, e.g. 1.234,56")
+        if args.gross:
+            net, vat = split_gross(amount, rate)
+        else:
+            net, vat = amount.quantize(Decimal("0.01")), vat_amount(amount, rate)
+        rows = [("net", net), (f"TVA {rate.normalize():f}%".replace(".", ","), vat), ("total", net + vat)]
+        for label, value in rows:
+            print(f"{label + ':':<10}{format_amount(value):>14}")
         return 0
     print(cyrillic_to_latin(" ".join(args.text)))
     return 0
