@@ -21,6 +21,24 @@ IBAN_LENGTHS = {
     "GB": 22,
 }
 
+# Romanian bank codes (IBAN characters 5-8, the first four letters of the BIC).
+RO_BANKS = {
+    "BACX": "UniCredit Bank",
+    "BRDE": "BRD - Groupe Société Générale",
+    "BREL": "Libra Internet Bank",
+    "BTRL": "Banca Transilvania",
+    "CARP": "Patria Bank",
+    "CECE": "CEC Bank",
+    "INGB": "ING Bank",
+    "NBOR": "Banca Națională a României",
+    "OTPV": "OTP Bank România",
+    "PIRB": "First Bank",
+    "RNCB": "Banca Comercială Română",
+    "RZBR": "Raiffeisen Bank",
+    "TREZ": "Trezoreria Statului",
+    "WBAN": "Intesa Sanpaolo Bank România",
+}
+
 _SHAPE = re.compile(r"^[A-Z]{2}[0-9]{2}[A-Z0-9]+$")
 
 
@@ -98,3 +116,17 @@ def make_iban(country: str, bban: str) -> str:
     if not is_valid_iban(iban):
         raise ValueError(f"wrong length for a {country.upper()} IBAN: {len(iban)}")
     return iban
+
+
+def iban_bank_name(value: str) -> str | None:
+    """Return the bank name for a valid IBAN whose bank code is known, else None.
+
+    >>> iban_bank_name("RO66 BACX 0000 0012 3456 7890")
+    'UniCredit Bank'
+    """
+    if not is_valid_iban(value):
+        return None
+    iban = compact_iban(value)
+    if iban[:2] == "RO":
+        return RO_BANKS.get(iban[4:8])
+    return None

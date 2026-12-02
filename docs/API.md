@@ -292,6 +292,13 @@ Return the IBAN in groups of four characters, e.g. ``MD24 AG00 ...``.
 
 Return the bank code for MD and RO IBANs (characters 5-8, e.g. ``AG00``, ``BTRL``).
 
+### `iban_bank_name(value: str) -> str | None`
+
+Return the bank name for a valid IBAN whose bank code is known, else None.
+
+>>> iban_bank_name("RO66 BACX 0000 0012 3456 7890")
+'UniCredit Bank'
+
 ### `iban_check_digits(country: str, bban: str) -> str`
 
 Return the two ISO 13616 check digits for ``country`` + ``bban``.
