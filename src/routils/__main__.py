@@ -12,6 +12,8 @@ Commands:
 * ``ordinal N [--gender m|f|n] [--digits]`` -- ``al doilea``, ``a doua``.
 * ``vat AMOUNT [--country RO|MD] [--reduced | --rate PERCENT] [--gross]`` --
   net, VAT and total for a net amount (or split a gross amount with ``--gross``).
+* ``slug TEXT [--separator SEP] [--max-length N]`` -- ASCII slug.
+* ``name TEXT [--initials]`` -- capitalize a person's name (or print its initials).
 """
 
 import argparse
@@ -28,11 +30,13 @@ from routils.iban import is_valid_iban
 from routils.idno import is_valid_idno
 from routils.idnp import is_valid_idnp
 from routils.money import CURRENCIES, amount_to_words, format_amount, parse_amount
+from routils.names import capitalize_name, initials
 from routils.numbers import GENDERS
 from routils.ordinals import ordinal
 from routils.phone import normalize_phone
 from routils.plates import is_valid_plate
 from routils.postal import is_valid_postal_code
+from routils.slugs import slugify
 from routils.vat import split_gross, vat_amount, vat_rate
 from routils.workdays import working_days_between
 
@@ -81,6 +85,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     rate_group.add_argument("--reduced", action="store_true", help="use the reduced rate of the country")
     rate_group.add_argument("--rate", help="VAT percent, overrides --country")
     p_vat.add_argument("--gross", action="store_true", help="AMOUNT already includes VAT")
+    p_slug = sub.add_parser("slug", help="ASCII slug of a text")
+    p_slug.add_argument("text", nargs="+")
+    p_slug.add_argument("--separator", default="-")
+    p_slug.add_argument("--max-length", type=int)
+    p_name = sub.add_parser("name", help="capitalize a person's name")
+    p_name.add_argument("text", nargs="+")
+    p_name.add_argument("--initials", action="store_true", help="print the initials instead")
     args = parser.parse_args(argv)
 
     if args.command == "check":
@@ -129,6 +140,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         rows = [("net", net), (f"TVA {rate.normalize():f}%".replace(".", ","), vat), ("total", net + vat)]
         for label, value in rows:
             print(f"{label + ':':<10}{format_amount(value):>14}")
+        return 0
+    if args.command == "slug":
+        print(slugify(" ".join(args.text), args.separator, args.max_length))
+        return 0
+    if args.command == "name":
+        text = " ".join(args.text)
+        print(initials(text) if args.initials else capitalize_name(text))
         return 0
     print(cyrillic_to_latin(" ".join(args.text)))
     return 0
