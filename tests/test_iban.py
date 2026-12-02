@@ -1,6 +1,15 @@
 import pytest
 
-from routils.iban import compact_iban, format_iban, iban_bank_code, iban_check_digits, is_valid_iban, make_iban
+from routils.iban import (
+    RO_BANKS,
+    compact_iban,
+    format_iban,
+    iban_bank_code,
+    iban_bank_name,
+    iban_check_digits,
+    is_valid_iban,
+    make_iban,
+)
 
 # Example IBANs published in the IBAN registry / by banks for documentation.
 VALID = [
@@ -62,3 +71,24 @@ def test_make_iban_errors():
         iban_check_digits("MD", "AG00/0225")
     with pytest.raises(ValueError):
         iban_check_digits("MD", "")
+
+
+@pytest.mark.parametrize(
+    "iban, bank",
+    [
+        ("RO66BACX0000001234567890", "UniCredit Bank"),
+        ("ro91 btrl 0130 1205 a126 95xx", "Banca Transilvania"),
+        ("RO49AAAA1B31007593840000", None),  # unknown bank code
+        ("RO66BACX0000001234567891", None),  # bad check digits
+        ("DE89370400440532013000", None),  # bank names only for MD and RO
+        ("", None),
+    ],
+)
+def test_bank_name_ro(iban, bank):
+    assert iban_bank_name(iban) == bank
+
+
+def test_every_ro_bank_code_is_four_letters():
+    for code, name in RO_BANKS.items():
+        assert len(code) == 4 and code.isalpha() and code.isupper(), code
+        assert iban_bank_name(make_iban("RO", code + "0000001234567890")) == name
