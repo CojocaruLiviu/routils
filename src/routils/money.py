@@ -1,6 +1,7 @@
 """Amounts of money in Romanian words (``o sută douăzeci de lei și cincizeci de bani``).
 
-Supported currencies: ``RON`` and ``MDL`` (lei / bani) and ``EUR`` (euro / eurocenți).
+Supported currencies: ``RON`` and ``MDL`` (lei / bani), ``EUR`` (euro / eurocenți),
+``USD`` (dolari / cenți) and ``UAH`` (grivne / copeici).
 """
 
 import re
@@ -15,6 +16,8 @@ CURRENCIES = {
     "RON": (("leu", "lei", "m"), ("ban", "bani", "m")),
     "MDL": (("leu", "lei", "m"), ("ban", "bani", "m")),
     "EUR": (("euro", "euro", "m"), ("eurocent", "eurocenți", "m")),
+    "USD": (("dolar", "dolari", "m"), ("cent", "cenți", "m")),
+    "UAH": (("grivnă", "grivne", "f"), ("copeică", "copeici", "f")),
 }
 
 
@@ -81,7 +84,7 @@ def parse_amount(text: str) -> Decimal | None:
     if not isinstance(text, str):
         return None
     s = text.strip()
-    for suffix in ("lei", "ron", "mdl", "eur", "€"):
+    for suffix in ("lei", "ron", "mdl", "eur", "€", "usd", "$", "uah", "₴"):
         if s.lower().endswith(suffix):
             s = s[: -len(suffix)].strip()
             break
