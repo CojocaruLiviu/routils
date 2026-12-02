@@ -161,6 +161,8 @@ Parse a Romanian date such as ``5 martie 2026`` or ``05.03.2026``; return None i
 datetime.date(2026, 3, 5)
 >>> parse_date("2026-03-05")
 datetime.date(2026, 3, 5)
+>>> parse_date("întâi decembrie 2026")
+datetime.date(2026, 12, 1)
 
 ### `time_to_words(value: datetime.time, words: bool = True) -> str`
 
