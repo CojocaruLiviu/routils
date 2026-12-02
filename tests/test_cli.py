@@ -89,3 +89,23 @@ def test_python_m():
         env={**os.environ, "PYTHONPATH": "src", "PYTHONIOENCODING": "utf-8"},
     )
     assert out.stdout.strip() == "CUI"
+
+
+def test_vat(capsys):
+    assert main(["vat", "100"]) == 0
+    assert capsys.readouterr().out.split() == ["net:", "100,00", "TVA", "21%:", "21,00", "total:", "121,00"]
+    main(["vat", "121", "--gross"])
+    assert capsys.readouterr().out.split()[1::2][:1] == ["100,00"]
+    main(["vat", "1.234,5", "--country", "md", "--reduced"])
+    assert capsys.readouterr().out.split() == ["net:", "1.234,50", "TVA", "8%:", "98,76", "total:", "1.333,26"]
+    main(["vat", "50", "--rate", "9,5"])
+    assert "TVA 9,5%:" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [["vat", "abc"], ["vat", "1", "--rate", "-2"], ["vat", "1", "--rate", "x"], ["vat", "1", "--reduced", "--rate", "5"]],
+)
+def test_vat_invalid(argv):
+    with pytest.raises(SystemExit):
+        main(argv)
