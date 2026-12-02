@@ -4,9 +4,10 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.5.0] - 2026-12-02
 
 ### Added
+- New functions exported from the package root: `iban_bank_name`, `find_district`.
 - `routils.iban.iban_bank_name` and `RO_BANKS`: the bank behind a Romanian IBAN (`BTRL` -> Banca Transilvania).
 - `routils.iban.MD_BANKS`: `iban_bank_name` also knows the Moldovan banks (`AG` -> Moldova Agroindbank).
 - `routils.districts`: the 32 districts of Moldova, the municipalities and Găgăuzia, with `find_district` and `district_seat`.
