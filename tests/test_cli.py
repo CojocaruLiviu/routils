@@ -134,3 +134,13 @@ def test_name(capsys):
 def test_check_iban_bank(capsys, value, out):
     assert main(["check", value]) == 0
     assert capsys.readouterr().out.strip() == out
+
+
+def test_district(capsys):
+    assert main(["district", "raionul", "dubasari"]) == 0
+    assert capsys.readouterr().out.strip() == "raion Dubăsari, centru: Cocieri"
+    assert main(["district", "Iași"]) == 1
+    assert capsys.readouterr().out.strip() == "unknown district"
+    assert main(["district"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 36 and lines[-1].split() == ["Găgăuzia", "UTA", "Comrat"]

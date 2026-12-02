@@ -15,7 +15,8 @@ All notable changes to this project are documented here. The format follows
 - `format_date(..., first_as_word=True)` writes the first of the month as `întâi decembrie 2026`;
   `parse_date` reads it back (`întâi`/`întîi`).
 - Command line: `vat` prints net, VAT and total (`--gross`, `--reduced`, `--rate`, `--country`).
-- Command line: `slug` and `name` (`--initials`); `check` names the bank of RO and MD IBANs.
+- Command line: `slug` and `name` (`--initials`); `check` names the bank of RO and MD IBANs;
+  `district` looks up a Moldovan district (or lists them all).
 
 ## [0.4.0] - 2026-12-01
 

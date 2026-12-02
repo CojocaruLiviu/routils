@@ -15,6 +15,7 @@ Commands:
   net, VAT and total for a net amount (or split a gross amount with ``--gross``).
 * ``slug TEXT [--separator SEP] [--max-length N]`` -- ASCII slug.
 * ``name TEXT [--initials]`` -- capitalize a person's name (or print its initials).
+* ``district [NAME]`` -- look up a Moldovan district and its seat; list all without NAME.
 """
 
 import argparse
@@ -26,6 +27,7 @@ from routils.cnp import is_valid_cnp
 from routils.cui import is_valid_cui
 from routils.cyrillic import cyrillic_to_latin
 from routils.dates import WEEKDAYS, parse_date
+from routils.districts import DISTRICTS, find_district
 from routils.holidays import COUNTRIES, holidays
 from routils.iban import iban_bank_name, is_valid_iban
 from routils.idno import is_valid_idno
@@ -93,6 +95,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_name = sub.add_parser("name", help="capitalize a person's name")
     p_name.add_argument("text", nargs="+")
     p_name.add_argument("--initials", action="store_true", help="print the initials instead")
+    p_dist = sub.add_parser("district", help="Moldovan districts and their seats")
+    p_dist.add_argument("name", nargs="*")
     args = parser.parse_args(argv)
 
     if args.command == "check":
@@ -150,6 +154,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "name":
         text = " ".join(args.text)
         print(initials(text) if args.initials else capitalize_name(text))
+        return 0
+    if args.command == "district":
+        if not args.name:
+            for name, kind, seat in DISTRICTS:
+                print(f"{name:<14} {kind:<10} {seat}")
+            return 0
+        entry = find_district(" ".join(args.name))
+        if entry is None:
+            print("unknown district")
+            return 1
+        print(f"{entry[1]} {entry[0]}, centru: {entry[2]}")
         return 0
     print(cyrillic_to_latin(" ".join(args.text)))
     return 0
