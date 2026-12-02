@@ -136,13 +136,18 @@ Parsing accepts full or abbreviated month names (``ian``, ``feb.``, ``mart.``,
 and in any letter case, as well as numeric dates in the usual ``DD.MM.YYYY``
 form and ISO ``YYYY-MM-DD``.
 
-### `format_date(value: datetime.date, weekday: bool = False) -> str`
+### `format_date(value: datetime.date, weekday: bool = False, first_as_word: bool = False) -> str`
 
 Format a date as ``5 martie 2026`` (``joi, 5 martie 2026`` with ``weekday=True``).
+
+With ``first_as_word=True`` the first day of a month is written the way it
+is read, ``întâi decembrie 2026`` (as on invitations and in official texts).
 
 >>> import datetime
 >>> format_date(datetime.date(2026, 3, 5), weekday=True)
 'joi, 5 martie 2026'
+>>> format_date(datetime.date(2026, 12, 1), first_as_word=True)
+'întâi decembrie 2026'
 
 ### `month_name(month: int) -> str`
 
