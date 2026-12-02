@@ -12,9 +12,10 @@ from routils.cui import is_valid_cui
 from routils.cyrillic import cyrillic_to_latin
 from routils.dates import format_date, parse_date, time_to_words
 from routils.diacritics import fix_mojibake, normalize_diacritics, strip_diacritics
+from routils.districts import find_district
 from routils.durations import format_duration
 from routils.holidays import is_holiday
-from routils.iban import format_iban, is_valid_iban, make_iban
+from routils.iban import format_iban, iban_bank_name, is_valid_iban, make_iban
 from routils.idno import is_valid_idno
 from routils.idnp import is_valid_idnp
 from routils.money import amount_in_full, amount_to_words, format_amount, parse_amount
@@ -29,7 +30,7 @@ from routils.slugs import slugify
 from routils.vat import add_vat, split_gross, vat_amount
 from routils.workdays import add_working_days, is_working_day, working_days_between
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
     "add_vat",
@@ -41,6 +42,7 @@ __all__ = [
     "cnp_county",
     "count_noun",
     "cyrillic_to_latin",
+    "find_district",
     "fix_mojibake",
     "format_amount",
     "format_date",
@@ -48,6 +50,7 @@ __all__ = [
     "format_iban",
     "format_phone",
     "format_plate",
+    "iban_bank_name",
     "is_holiday",
     "is_valid_cnp",
     "is_valid_cui",

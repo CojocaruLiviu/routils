@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "routils"
-version = "0.4.0"
-description = "Small utilities for Romanian and Moldovan data: IDNP/CNP, IBAN, VAT, phones, plates, dates, holidays and working days, ordinals, names, slugs, amounts in words, Cyrillic transliteration."
+version = "0.5.0"
+description = "Small utilities for Romanian and Moldovan data: IDNP/CNP, IBAN and bank names, VAT, Moldovan districts, phones, plates, dates, holidays and working days, ordinals, names, slugs, amounts in words, Cyrillic transliteration."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"

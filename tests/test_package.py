@@ -4,7 +4,7 @@ import routils
 
 
 def test_version():
-    assert routils.__version__ == "0.4.0"
+    assert routils.__version__ == "0.5.0"
 
 
 def test_all_exports_exist_and_are_callable():
@@ -28,3 +28,8 @@ def test_star_import():
 def test_usage_from_package():
     assert routils.is_valid_cnp("1800101221144")
     assert routils.amount_to_words(1, "EUR") == "un euro"
+
+
+def test_new_in_0_5_0():
+    assert routils.iban_bank_name("RO91BTRL01301205A12695XX") == "Banca Transilvania"
+    assert routils.find_district("Cahul") == ("Cahul", "raion", "Cahul")
