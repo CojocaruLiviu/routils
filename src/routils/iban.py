@@ -39,6 +39,17 @@ RO_BANKS = {
     "WBAN": "Intesa Sanpaolo Bank România",
 }
 
+# Moldovan bank codes: the first two characters of the BBAN (IBAN characters 5-6).
+MD_BANKS = {
+    "AG": "Moldova Agroindbank (maib)",
+    "EN": "Energbank",
+    "EX": "EXIMBANK",
+    "FT": "FinComBank",
+    "ML": "Moldindconbank",
+    "MO": "OTP Bank",
+    "VI": "Victoriabank",
+}
+
 _SHAPE = re.compile(r"^[A-Z]{2}[0-9]{2}[A-Z0-9]+$")
 
 
@@ -123,10 +134,14 @@ def iban_bank_name(value: str) -> str | None:
 
     >>> iban_bank_name("RO66 BACX 0000 0012 3456 7890")
     'UniCredit Bank'
+    >>> iban_bank_name("MD24AG000225100013104168")
+    'Moldova Agroindbank (maib)'
     """
     if not is_valid_iban(value):
         return None
     iban = compact_iban(value)
     if iban[:2] == "RO":
         return RO_BANKS.get(iban[4:8])
+    if iban[:2] == "MD":
+        return MD_BANKS.get(iban[4:6])
     return None

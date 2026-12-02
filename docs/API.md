@@ -298,6 +298,8 @@ Return the bank name for a valid IBAN whose bank code is known, else None.
 
 >>> iban_bank_name("RO66 BACX 0000 0012 3456 7890")
 'UniCredit Bank'
+>>> iban_bank_name("MD24AG000225100013104168")
+'Moldova Agroindbank (maib)'
 
 ### `iban_check_digits(country: str, bban: str) -> str`
 
