@@ -109,3 +109,15 @@ def test_vat(capsys):
 def test_vat_invalid(argv):
     with pytest.raises(SystemExit):
         main(argv)
+
+
+def test_slug(capsys):
+    main(["slug", "Ștefan", "cel", "Mare", "și", "Sfânt"])
+    main(["slug", "Raport anual: venituri", "--separator", "_", "--max-length", "12"])
+    assert capsys.readouterr().out.splitlines() == ["stefan-cel-mare-si-sfant", "raport_anual"]
+
+
+def test_name(capsys):
+    main(["name", "ION", "POPESCU-IONESCU"])
+    main(["name", "maria de la vrancea", "--initials"])
+    assert capsys.readouterr().out.splitlines() == ["Ion Popescu-Ionescu", "M.V."]
