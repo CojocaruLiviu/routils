@@ -33,14 +33,20 @@ def month_name(month: int) -> str:
     return MONTHS[month - 1]
 
 
-def format_date(value: _dt.date, weekday: bool = False) -> str:
+def format_date(value: _dt.date, weekday: bool = False, first_as_word: bool = False) -> str:
     """Format a date as ``5 martie 2026`` (``joi, 5 martie 2026`` with ``weekday=True``).
+
+    With ``first_as_word=True`` the first day of a month is written the way it
+    is read, ``întâi decembrie 2026`` (as on invitations and in official texts).
 
     >>> import datetime
     >>> format_date(datetime.date(2026, 3, 5), weekday=True)
     'joi, 5 martie 2026'
+    >>> format_date(datetime.date(2026, 12, 1), first_as_word=True)
+    'întâi decembrie 2026'
     """
-    text = f"{value.day} {MONTHS[value.month - 1]} {value.year}"
+    day = "întâi" if first_as_word and value.day == 1 else str(value.day)
+    text = f"{day} {MONTHS[value.month - 1]} {value.year}"
     if weekday:
         text = f"{WEEKDAYS[value.weekday()]}, {text}"
     return text

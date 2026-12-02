@@ -81,3 +81,16 @@ def test_time_digits():
 def test_time_type_error():
     with pytest.raises(TypeError):
         time_to_words("14:30")
+
+
+@pytest.mark.parametrize(
+    "day, weekday, expected",
+    [
+        (dt.date(2026, 12, 1), False, "întâi decembrie 2026"),
+        (dt.date(2026, 12, 1), True, "marți, întâi decembrie 2026"),
+        (dt.date(2026, 12, 2), False, "2 decembrie 2026"),
+        (dt.date(2027, 1, 1), False, "întâi ianuarie 2027"),
+    ],
+)
+def test_format_date_first_as_word(day, weekday, expected):
+    assert format_date(day, weekday=weekday, first_as_word=True) == expected
