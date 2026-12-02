@@ -1,6 +1,7 @@
 import pytest
 
 from routils.iban import (
+    MD_BANKS,
     RO_BANKS,
     compact_iban,
     format_iban,
@@ -92,3 +93,21 @@ def test_every_ro_bank_code_is_four_letters():
     for code, name in RO_BANKS.items():
         assert len(code) == 4 and code.isalpha() and code.isupper(), code
         assert iban_bank_name(make_iban("RO", code + "0000001234567890")) == name
+
+
+@pytest.mark.parametrize(
+    "iban, bank",
+    [
+        ("MD24AG000225100013104168", "Moldova Agroindbank (maib)"),
+        ("MD24 AG00 0225 1000 1310 4169", None),  # bad check digits
+    ],
+)
+def test_bank_name_md(iban, bank):
+    assert iban_bank_name(iban) == bank
+
+
+def test_every_md_bank_code():
+    for code, name in MD_BANKS.items():
+        assert len(code) == 2 and code.isalpha() and code.isupper(), code
+        assert iban_bank_name(make_iban("MD", code + "000225100013104168")) == name
+    assert iban_bank_name(make_iban("MD", "ZZ000225100013104168")) is None
