@@ -394,7 +394,8 @@ Spaces are ignored, so ``"2002 0000 0000 9"`` is accepted.
 
 Amounts of money in Romanian words (``o sută douăzeci de lei și cincizeci de bani``).
 
-Supported currencies: ``RON`` and ``MDL`` (lei / bani) and ``EUR`` (euro / eurocenți).
+Supported currencies: ``RON`` and ``MDL`` (lei / bani), ``EUR`` (euro / eurocenți),
+``USD`` (dolari / cenți) and ``UAH`` (grivne / copeici).
 
 ### `amount_in_full(amount: int | str | decimal.Decimal, currency: str = 'RON', capitalize: bool = False) -> str`
 

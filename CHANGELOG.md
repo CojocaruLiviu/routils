@@ -10,6 +10,8 @@ All notable changes to this project are documented here. The format follows
 - `routils.iban.iban_bank_name` and `RO_BANKS`: the bank behind a Romanian IBAN (`BTRL` -> Banca Transilvania).
 - `routils.iban.MD_BANKS`: `iban_bank_name` also knows the Moldovan banks (`AG` -> Moldova Agroindbank).
 - `routils.districts`: the 32 districts of Moldova, the municipalities and Găgăuzia, with `find_district` and `district_seat`.
+- `amount_to_words` and the `words` command support `USD` (dolari / cenți) and `UAH` (grivne / copeici);
+  `parse_amount` accepts the `USD`, `$`, `UAH` and `₴` suffixes.
 
 ## [0.4.0] - 2026-12-01
 

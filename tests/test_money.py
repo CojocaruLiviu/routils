@@ -57,7 +57,7 @@ def test_count_noun_feminine():
 
 def test_errors():
     with pytest.raises(ValueError):
-        amount_to_words(1, "USD")
+        amount_to_words(1, "GBP")
     with pytest.raises(TypeError):
         amount_to_words(True)
 
@@ -125,7 +125,7 @@ def test_amount_in_full():
 
 def test_amount_in_full_errors():
     with pytest.raises(ValueError):
-        amount_in_full(1, "USD")
+        amount_in_full(1, "GBP")
     with pytest.raises(TypeError):
         amount_in_full(1.5)
 
@@ -133,3 +133,25 @@ def test_amount_in_full_errors():
 @pytest.mark.parametrize("text", ["12,", "12.", "-"])
 def test_parse_amount_dangling_separator(text):
     assert parse_amount(text) is None
+
+
+@pytest.mark.parametrize(
+    "amount, currency, words",
+    [
+        (1, "USD", "un dolar"),
+        (2, "usd", "doi dolari"),
+        ("20.01", "USD", "douăzeci de dolari și un cent"),
+        ("0.02", "USD", "doi cenți"),
+        (1, "UAH", "o grivnă"),
+        (2, "UAH", "două grivne"),
+        ("22.22", "UAH", "douăzeci și două de grivne și douăzeci și două de copeici"),
+        ("0.01", "UAH", "o copeică"),
+    ],
+)
+def test_usd_uah(amount, currency, words):
+    assert amount_to_words(amount, currency) == words
+
+
+@pytest.mark.parametrize("text", ["1.234,56 USD", "1.234,56$", "1234.56 uah", "1 234,56 ₴"])
+def test_parse_new_suffixes(text):
+    assert parse_amount(text) == Decimal("1234.56")
