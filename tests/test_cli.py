@@ -1,3 +1,4 @@
+import io
 import os
 import subprocess
 import sys
@@ -144,3 +145,19 @@ def test_district(capsys):
     assert main(["district"]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert len(lines) == 36 and lines[-1].split() == ["Găgăuzia", "UTA", "Comrat"]
+
+
+def test_cp1252_stdout_is_switched_to_utf8(monkeypatch):
+    raw = io.BytesIO()
+    stream = io.TextIOWrapper(raw, encoding="cp1252")
+    monkeypatch.setattr(sys, "stdout", stream)
+    assert main(["translit", "Кишинэу"]) == 0
+    stream.flush()
+    assert raw.getvalue().decode("utf-8").strip() == "Chișinău"
+
+
+def test_utf8_stdout_left_alone(monkeypatch):
+    stream = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+    monkeypatch.setattr(sys, "stdout", stream)
+    main(["slug", "x"])
+    assert stream.encoding == "utf-8"

@@ -18,6 +18,10 @@ All notable changes to this project are documented here. The format follows
 - Command line: `slug` and `name` (`--initials`); `check` names the bank of RO and MD IBANs;
   `district` looks up a Moldovan district (or lists them all).
 
+### Fixed
+- The command line no longer crashes with `UnicodeEncodeError` when its output is piped on Windows
+  (cp1252 cannot encode `ș`/`ț`); stdout is switched to UTF-8.
+
 ## [0.4.0] - 2026-12-01
 
 ### Added

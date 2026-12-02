@@ -19,6 +19,7 @@ Commands:
 """
 
 import argparse
+import io
 import sys
 from collections.abc import Callable, Sequence
 from decimal import Decimal
@@ -60,7 +61,17 @@ def identify(value: str) -> list[str]:
     return [name for name, check in CHECKS if check(value)]
 
 
+def _utf8_stdout() -> None:
+    """Write UTF-8 when stdout uses a legacy code page (Windows pipes default to cp1252,
+    which cannot encode ``ș``/``ț`` and would crash the command)."""
+    stream = sys.stdout
+    encoding = (getattr(stream, "encoding", None) or "").replace("-", "").lower()
+    if encoding != "utf8" and isinstance(stream, io.TextIOWrapper):
+        stream.reconfigure(encoding="utf-8")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    _utf8_stdout()
     parser = argparse.ArgumentParser(prog="routils", description="Utilities for Romanian and Moldovan data.")
     sub = parser.add_subparsers(dest="command", required=True)
     p_check = sub.add_parser("check", help="identify and validate a code or number")
