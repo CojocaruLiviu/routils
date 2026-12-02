@@ -3,7 +3,8 @@
 Commands:
 
 * ``check VALUE`` -- say which identifiers ``VALUE`` is valid as (CNP, IDNP,
-  IDNO, CUI, IBAN, phone, plate, postal code); exit status 1 if none.
+  IDNO, CUI, IBAN, phone, plate, postal code); exit status 1 if none. For a
+  Romanian or Moldovan IBAN the bank is named when known.
 * ``words AMOUNT [--currency RON|MDL|EUR]`` -- spell a money amount.
 * ``translit TEXT`` -- Moldovan Cyrillic to Latin.
 * ``holidays YEAR [--country RO|MD]`` -- list the public holidays of a year.
@@ -26,7 +27,7 @@ from routils.cui import is_valid_cui
 from routils.cyrillic import cyrillic_to_latin
 from routils.dates import WEEKDAYS, parse_date
 from routils.holidays import COUNTRIES, holidays
-from routils.iban import is_valid_iban
+from routils.iban import iban_bank_name, is_valid_iban
 from routils.idno import is_valid_idno
 from routils.idnp import is_valid_idnp
 from routils.money import CURRENCIES, amount_to_words, format_amount, parse_amount
@@ -96,6 +97,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "check":
         kinds = identify(args.value)
+        bank = iban_bank_name(args.value)
+        kinds = [f"IBAN ({bank})" if kind == "IBAN" and bank else kind for kind in kinds]
         print(", ".join(kinds) if kinds else "not a valid identifier")
         return 0 if kinds else 1
     if args.command == "words":

@@ -121,3 +121,16 @@ def test_name(capsys):
     main(["name", "ION", "POPESCU-IONESCU"])
     main(["name", "maria de la vrancea", "--initials"])
     assert capsys.readouterr().out.splitlines() == ["Ion Popescu-Ionescu", "M.V."]
+
+
+@pytest.mark.parametrize(
+    "value, out",
+    [
+        ("RO91 BTRL 0130 1205 A126 95XX", "IBAN (Banca Transilvania)"),
+        ("MD24AG000225100013104168", "IBAN (Moldova Agroindbank (maib))"),
+        ("RO49AAAA1B31007593840000", "IBAN"),
+    ],
+)
+def test_check_iban_bank(capsys, value, out):
+    assert main(["check", value]) == 0
+    assert capsys.readouterr().out.strip() == out
