@@ -10,15 +10,16 @@ Small, dependency-free Python utilities for Romanian and Moldovan data.
 - [x] Romanian counties: `routils.counties.COUNTIES`, `county_by_cnp_code`, `county_by_plate_code`
 - [x] CUI/CIF (Romania) validation: `routils.cui.is_valid_cui`, `normalize_cui`
 - [x] VAT (RO/MD): `routils.vat.add_vat`, `split_gross`, `vat_amount`, `vat_rate`, `format_vat_code` (`RO14399840`)
-- [x] IBAN validation for MD and RO accounts: `routils.iban.is_valid_iban`, `format_iban`, `iban_bank_code`, `make_iban`, `iban_check_digits`
+- [x] IBAN validation for MD and RO accounts: `routils.iban.is_valid_iban`, `format_iban`, `iban_bank_code`, `iban_bank_name` (`BTRL` -> Banca Transilvania, `AG` -> maib), `make_iban`, `iban_check_digits`
 - [x] Numbers to words in Romanian: `routils.numbers.number_to_words` (with gender agreement), `needs_de`
 - [x] Ordinal numbers: `routils.ordinals.ordinal` (`al doilea`, `a doua`, `al 21-lea`)
 - [x] Counting nouns: `routils.plural.count_noun` (`două ore`, `20 de zile`)
-- [x] Money (RON, MDL, EUR): `routils.money.amount_to_words`, `format_amount` (`1.234,56`), `parse_amount`, `amount_in_full` (`100,00 RON (o sută de lei)`)
+- [x] Money (RON, MDL, EUR, USD, UAH): `routils.money.amount_to_words`, `format_amount` (`1.234,56`), `parse_amount`, `amount_in_full` (`100,00 RON (o sută de lei)`)
 - [x] Phone numbers (MD/RO): `routils.phone.normalize_phone` (E.164), `format_phone`, `is_mobile`
 - [x] Postal codes (RO/MD): `routils.postal.normalize_postal_code`, `is_valid_postal_code`, `bucharest_sector`
+- [x] Moldovan districts: `routils.districts.DISTRICTS`, `find_district`, `district_seat` (`Dubăsari` -> `Cocieri`)
 - [x] Vehicle plates (RO/MD): `routils.plates.is_valid_plate`, `format_plate`, `plate_county`
-- [x] Dates and times in Romanian: `routils.dates.format_date`, `parse_date`, `month_name`, `time_to_words` (`ora două fix`)
+- [x] Dates and times in Romanian: `routils.dates.format_date`, `parse_date`, `month_name`, `time_to_words` (`ora două fix`); `întâi decembrie 2026` with `first_as_word=True`
 - [x] Durations in Romanian: `routils.durations.format_duration` (`2 ore și 5 minute`)
 - [x] Public holidays (RO/MD): `routils.holidays.holidays`, `is_holiday`, `holiday_name`, `orthodox_easter`
 - [x] Working days (RO/MD): `routils.workdays.is_working_day`, `add_working_days`, `next_working_day`, `working_days_between`
@@ -48,6 +49,11 @@ python -m routils translit Кишинэу              # -> Chișinău
 python -m routils holidays 2027 --country MD    # -> 2027-01-01  vineri    Anul Nou ...
 python -m routils workdays 1.12.2026 31.12.2026 # -> 21
 python -m routils ordinal 2 --gender f          # -> a doua
+python -m routils vat 121 --gross               # -> net 100,00 / TVA 21% 21,00 / total 121,00
+python -m routils slug Ștefan cel Mare          # -> stefan-cel-mare
+python -m routils name ION POPESCU-IONESCU      # -> Ion Popescu-Ionescu
+python -m routils district hancesti             # -> raion Hîncești, centru: Hîncești
+python -m routils check RO91BTRL01301205A12695XX # -> IBAN (Banca Transilvania)
 ```
 
 ## Development
