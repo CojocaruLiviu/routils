@@ -320,3 +320,18 @@ def test_county(capsys):
     assert main(["county"]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert len(lines) == 42 and lines[0].split() == ["AB", "Alba", "Alba", "Iulia"]
+
+
+@pytest.mark.parametrize(
+    ("argv", "out"),
+    [(["workdays", "12.2026"], "21"), (["workdays", "2026-12", "--country", "MD"], "22"), (["workdays", "8/2026", "--country", "md"], "19")],
+)
+def test_workdays_month(capsys, argv, out):
+    assert main(argv) == 0
+    assert capsys.readouterr().out.strip() == out
+
+
+@pytest.mark.parametrize("argv", [["workdays", "decembrie"], ["workdays", "13.2026"], ["workdays", "1.12.2026"]])
+def test_workdays_month_invalid(argv):
+    with pytest.raises(SystemExit):
+        main(argv)
