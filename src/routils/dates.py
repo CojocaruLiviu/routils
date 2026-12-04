@@ -114,3 +114,28 @@ def time_to_words(value: _dt.time, words: bool = True) -> str:
     if value.minute == 0:
         return f"ora {hour} fix"
     return f"ora {hour} și {count_noun(value.minute, 'minut', 'minute', 'n', digits=not words)}"
+
+
+def format_date_range(start: _dt.date, end: _dt.date, separator: str = "\u2013") -> str:
+    """Format a period the short Romanian way, writing shared parts only once.
+
+    The separator is an en dash; it is spaced when the two ends have more than
+    one word each.
+
+    >>> import datetime as dt
+    >>> format_date_range(dt.date(2026, 12, 1), dt.date(2026, 12, 5))
+    '1–5 decembrie 2026'
+    >>> format_date_range(dt.date(2026, 11, 28), dt.date(2026, 12, 3))
+    '28 noiembrie – 3 decembrie 2026'
+    >>> format_date_range(dt.date(2026, 12, 30), dt.date(2027, 1, 2))
+    '30 decembrie 2026 – 2 ianuarie 2027'
+    """  # noqa: RUF002 -- the en dash is the point
+    if end < start:
+        raise ValueError("end must not be before start")
+    if start == end:
+        return format_date(start)
+    if (start.year, start.month) == (end.year, end.month):
+        return f"{start.day}{separator}{format_date(end)}"
+    if start.year == end.year:
+        return f"{start.day} {MONTHS[start.month - 1]} {separator} {format_date(end)}"
+    return f"{format_date(start)} {separator} {format_date(end)}"

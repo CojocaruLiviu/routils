@@ -191,6 +191,21 @@ is read, ``întâi decembrie 2026`` (as on invitations and in official texts).
 >>> format_date(datetime.date(2026, 12, 1), first_as_word=True)
 'întâi decembrie 2026'
 
+### `format_date_range(start: datetime.date, end: datetime.date, separator: str = '–') -> str`
+
+Format a period the short Romanian way, writing shared parts only once.
+
+The separator is an en dash; it is spaced when the two ends have more than
+one word each.
+
+>>> import datetime as dt
+>>> format_date_range(dt.date(2026, 12, 1), dt.date(2026, 12, 5))
+'1–5 decembrie 2026'
+>>> format_date_range(dt.date(2026, 11, 28), dt.date(2026, 12, 3))
+'28 noiembrie – 3 decembrie 2026'
+>>> format_date_range(dt.date(2026, 12, 30), dt.date(2027, 1, 2))
+'30 decembrie 2026 – 2 ianuarie 2027'
+
 ### `month_name(month: int) -> str`
 
 Return the Romanian name of ``month`` (1-12), lowercase.
