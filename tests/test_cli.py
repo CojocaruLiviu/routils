@@ -180,3 +180,24 @@ def test_duration(capsys, argv, out):
 def test_duration_invalid():
     with pytest.raises(SystemExit):
         main(["duration", "mâine"])
+
+
+@pytest.mark.parametrize(
+    ("argv", "out"),
+    [
+        (["iban", "md24ag000225100013104168"], "MD24 AG00 0225 1000 1310 4168  (Moldova Agroindbank (maib))"),
+        (["iban", "RO91", "BTRL", "0130", "1205", "A126", "95XX"], "RO91 BTRL 0130 1205 A126 95XX  (Banca Transilvania)"),
+        (["iban", "--make", "ro", "BTRL01301205A12695XX"], "RO91 BTRL 0130 1205 A126 95XX  (Banca Transilvania)"),
+        (["iban", "DE89370400440532013000"], "DE89 3704 0044 0532 0130 00"),
+    ],
+)
+def test_iban(capsys, argv, out):
+    assert main(argv) == 0
+    assert capsys.readouterr().out.strip() == out
+
+
+def test_iban_invalid(capsys):
+    assert main(["iban", "MD25AG000225100013104168"]) == 1
+    assert capsys.readouterr().out.strip() == "invalid IBAN"
+    with pytest.raises(SystemExit):
+        main(["iban", "--make", "RO", "BTRL0130"])
