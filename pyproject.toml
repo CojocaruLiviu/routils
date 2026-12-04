@@ -9,6 +9,27 @@ description = "Small utilities for Romanian and Moldovan data: IDNP/CNP, IBAN an
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
+keywords = ["romania", "moldova", "cnp", "idnp", "iban", "vat", "tva", "holidays", "romanian", "numbers to words"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: Romanian",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Text Processing :: Linguistic",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/CojocaruLiviu/routils"
+Changelog = "https://github.com/CojocaruLiviu/routils/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/CojocaruLiviu/routils/blob/main/docs/API.md"
+
+[project.scripts]
+routils = "routils.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
