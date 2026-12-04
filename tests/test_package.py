@@ -53,3 +53,12 @@ def test_new_exports_0_7():
     assert routils.county_seat("CS") == "Reșița"
     assert routils.format_stay(dt.date(2026, 12, 1), dt.date(2026, 12, 5)) == "5 zile / 4 nopți"
     assert routils.working_days_in_month(2026, 12) == 21
+
+
+def test_new_exports_0_8():
+    import datetime as dt
+    from decimal import Decimal
+
+    assert routils.parse_time("zece fără un sfert") == dt.time(9, 45)
+    assert routils.age(dt.date(2016, 12, 10), dt.date(2026, 12, 4)) == 9
+    assert routils.vat_breakdown([("100", 21)]) == [(Decimal("21"), Decimal("100.00"), Decimal("21.00"))]
