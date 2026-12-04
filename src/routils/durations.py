@@ -107,3 +107,24 @@ def parse_duration(text: str) -> int | None:
     if not found or _FILLER.sub("", s[pos:]):
         return None
     return total
+
+
+def format_stay(start: _dt.date, end: _dt.date, words: bool = False) -> str:
+    """Describe a trip from ``start`` to ``end`` the way tour offers do: ``5 zile / 4 nopți``.
+
+    Both the departure and the return day count as days; a same-day trip is
+    just ``1 zi``.
+
+    >>> import datetime as dt
+    >>> format_stay(dt.date(2026, 12, 1), dt.date(2026, 12, 5))
+    '5 zile / 4 nopți'
+    >>> format_stay(dt.date(2026, 12, 1), dt.date(2026, 12, 2), words=True)
+    'două zile / o noapte'
+    """
+    nights = (end - start).days
+    if nights < 0:
+        raise ValueError("end must not be before start")
+    days = count_noun(nights + 1, "zi", "zile", "f", digits=not words)
+    if not nights:
+        return days
+    return f"{days} / {count_noun(nights, 'noapte', 'nopți', 'f', digits=not words)}"

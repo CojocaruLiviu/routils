@@ -2,7 +2,7 @@ import datetime as dt
 
 import pytest
 
-from routils.durations import format_duration, parse_duration
+from routils.durations import format_duration, format_stay, parse_duration
 
 
 @pytest.mark.parametrize(
@@ -87,3 +87,23 @@ def test_parse_duration_invalid(text):
 @pytest.mark.parametrize("seconds", [1, 59, 61, 3600, 7500, 90061, 2 * 86400 + 5])
 def test_parse_duration_round_trip(seconds):
     assert parse_duration(format_duration(seconds)) == seconds
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "text"),
+    [
+        (dt.date(2026, 12, 1), dt.date(2026, 12, 1), "1 zi"),
+        (dt.date(2026, 12, 1), dt.date(2026, 12, 2), "2 zile / 1 noapte"),
+        (dt.date(2026, 12, 1), dt.date(2026, 12, 5), "5 zile / 4 nopți"),
+        (dt.date(2026, 12, 28), dt.date(2027, 1, 17), "21 de zile / 20 de nopți"),
+    ],
+)
+def test_format_stay(start, end, text):
+    assert format_stay(start, end) == text
+
+
+def test_format_stay_words_and_order():
+    assert format_stay(dt.date(2026, 7, 1), dt.date(2026, 7, 8), words=True) == "opt zile / șapte nopți"
+    assert format_stay(dt.date(2026, 7, 1), dt.date(2026, 7, 1), words=True) == "o zi"
+    with pytest.raises(ValueError):
+        format_stay(dt.date(2026, 7, 2), dt.date(2026, 7, 1))

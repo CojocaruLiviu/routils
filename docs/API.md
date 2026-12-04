@@ -390,6 +390,19 @@ Counts are written in digits by default, in words with ``words=True``.
 >>> format_duration(90061, max_units=2)
 '1 zi și 1 oră'
 
+### `format_stay(start: datetime.date, end: datetime.date, words: bool = False) -> str`
+
+Describe a trip from ``start`` to ``end`` the way tour offers do: ``5 zile / 4 nopți``.
+
+Both the departure and the return day count as days; a same-day trip is
+just ``1 zi``.
+
+>>> import datetime as dt
+>>> format_stay(dt.date(2026, 12, 1), dt.date(2026, 12, 5))
+'5 zile / 4 nopți'
+>>> format_stay(dt.date(2026, 12, 1), dt.date(2026, 12, 2), words=True)
+'două zile / o noapte'
+
 ### `parse_duration(text: str) -> int | None`
 
 Read a duration back into seconds; None if the text is not a duration.

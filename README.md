@@ -22,7 +22,7 @@ Small, dependency-free Python utilities for Romanian and Moldovan data.
 - [x] Moldovan districts: `routils.districts.DISTRICTS`, `find_district`, `district_seat` (`Dubăsari` -> `Cocieri`)
 - [x] Vehicle plates (RO/MD): `routils.plates.is_valid_plate`, `format_plate`, `plate_county`
 - [x] Dates and times in Romanian: `routils.dates.format_date`, `format_date_range` (`1–5 decembrie 2026`), `parse_date`, `parse_relative_date` (`mâine`, `peste 3 zile`, `vinerea viitoare`), `add_months`, `month_name`, `time_to_words` (`ora două fix`); `întâi decembrie 2026` with `first_as_word=True`
-- [x] Durations in Romanian: `routils.durations.format_duration` (`2 ore și 5 minute`), `parse_duration` (`1h30m` -> 5400)
+- [x] Durations in Romanian: `routils.durations.format_duration` (`2 ore și 5 minute`), `parse_duration` (`1h30m` -> 5400), `format_stay` (`5 zile / 4 nopți`)
 - [x] Public holidays (RO/MD): `routils.holidays.holidays`, `is_holiday`, `holiday_name`, `holidays_between`, `next_holiday`, `orthodox_easter`
 - [x] Working days (RO/MD): `routils.workdays.is_working_day`, `add_working_days`, `next_working_day`, `working_days_between`, `working_days_in_month` (payroll)
 - [x] Legal deadlines (RO/MD): `routils.deadlines.legal_deadline` (days, months, `zile libere` with `procedural=True`, moved past non-working days), `add_months`
