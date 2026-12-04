@@ -44,8 +44,8 @@ Layout: S YY MM DD JJ NNN C
 
 Return the age in full years of the CNP holder on ``on`` (default today).
 
-None for an invalid CNP or one whose century is not encoded. Someone born
-on 29 February turns a year older on 1 March in non-leap years.
+None for an invalid CNP, one whose century is not encoded, or a day before
+the birth. Uses :func:`routils.dates.age`.
 
 >>> import datetime
 >>> cnp_age("1800101221144", on=datetime.date(2026, 12, 4))
@@ -208,6 +208,18 @@ Move ``months`` calendar months, clamping to the end of a shorter month.
 datetime.date(2026, 2, 28)
 >>> add_months(datetime.date(2026, 12, 4), -12)
 datetime.date(2025, 12, 4)
+
+### `age(born: datetime.date, on: datetime.date | None = None) -> int`
+
+Return the age in full years on ``on`` (default today), e.g. a child's age on the day of departure.
+
+Someone born on 29 February turns a year older on 1 March in non-leap years.
+
+>>> import datetime as dt
+>>> age(dt.date(2016, 12, 10), on=dt.date(2026, 12, 4))
+9
+>>> age(dt.date(2016, 12, 4), on=dt.date(2026, 12, 4))
+10
 
 ### `format_date(value: datetime.date, weekday: bool = False, first_as_word: bool = False) -> str`
 

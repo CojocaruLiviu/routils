@@ -3,6 +3,7 @@ import datetime as dt
 import pytest
 
 from routils.dates import (
+    age,
     format_date,
     format_date_range,
     month_name,
@@ -217,3 +218,23 @@ def test_parse_time_round_trip():
             value = dt.time(hour, minute)
             assert parse_time(time_to_words(value)) == value
             assert parse_time(time_to_words(value, words=False)) == value
+
+
+@pytest.mark.parametrize(
+    ("born", "on", "years"),
+    [
+        (dt.date(2016, 12, 10), dt.date(2026, 12, 4), 9),
+        (dt.date(2016, 12, 4), dt.date(2026, 12, 4), 10),
+        (dt.date(2020, 2, 29), dt.date(2025, 2, 28), 4),
+        (dt.date(2020, 2, 29), dt.date(2025, 3, 1), 5),
+        (dt.date(2026, 12, 4), dt.date(2026, 12, 4), 0),
+    ],
+)
+def test_age(born, on, years):
+    assert age(born, on) == years
+
+
+def test_age_default_today_and_future_birth():
+    assert age(dt.date(dt.date.today().year - 30, 1, 1)) == 30
+    with pytest.raises(ValueError):
+        age(dt.date(2027, 1, 1), dt.date(2026, 1, 1))
