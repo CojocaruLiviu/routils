@@ -450,3 +450,17 @@ def test_stay(capsys):
 def test_stay_invalid(argv):
     with pytest.raises(SystemExit):
         main(argv)
+
+
+def test_split(capsys):
+    assert main(["split", "1.000", "3", "--currency", "eur"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["1. 333,34 EUR", "2. 333,33 EUR", "3. 333,33 EUR"]
+    assert main(["split", "100", "12", "--last-takes-rest"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == " 1. 8,33" and lines[-1] == "12. 8,37"
+
+
+@pytest.mark.parametrize("argv", [["split", "abc", "3"], ["split", "100", "0"]])
+def test_split_invalid(argv):
+    with pytest.raises(SystemExit):
+        main(argv)
