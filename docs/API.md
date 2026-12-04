@@ -178,6 +178,16 @@ Parsing accepts full or abbreviated month names (``ian``, ``feb.``, ``mart.``,
 and in any letter case, as well as numeric dates in the usual ``DD.MM.YYYY``
 form and ISO ``YYYY-MM-DD``.
 
+### `add_months(value: datetime.date, months: int) -> datetime.date`
+
+Move ``months`` calendar months, clamping to the end of a shorter month.
+
+>>> import datetime
+>>> add_months(datetime.date(2026, 1, 31), 1)
+datetime.date(2026, 2, 28)
+>>> add_months(datetime.date(2026, 12, 4), -12)
+datetime.date(2025, 12, 4)
+
 ### `format_date(value: datetime.date, weekday: bool = False, first_as_word: bool = False) -> str`
 
 Format a date as ``5 martie 2026`` (``joi, 5 martie 2026`` with ``weekday=True``).
@@ -221,6 +231,26 @@ datetime.date(2026, 3, 5)
 >>> parse_date("întâi decembrie 2026")
 datetime.date(2026, 12, 1)
 
+### `parse_relative_date(value: str, today: datetime.date | None = None) -> datetime.date | None`
+
+Parse a date said relative to today, falling back to :func:`parse_date`.
+
+Understands ``azi``/``astăzi``, ``mâine``, ``poimâine``, ``ieri``,
+``alaltăieri``, ``peste 3 zile`` / ``în 2 săptămâni`` / ``peste o lună``,
+``acum 5 zile`` and weekday names (``vineri``, ``vinerea viitoare``: the
+next such day after today). ``today`` defaults to :meth:`datetime.date.today`.
+
+>>> import datetime as dt
+>>> day = dt.date(2026, 12, 4)   # a Friday
+>>> parse_relative_date("poimâine", day)
+datetime.date(2026, 12, 6)
+>>> parse_relative_date("peste 2 săptămâni", day)
+datetime.date(2026, 12, 18)
+>>> parse_relative_date("luni", day)
+datetime.date(2026, 12, 7)
+>>> parse_relative_date("1 ianuarie 2027", day)
+datetime.date(2027, 1, 1)
+
 ### `time_to_words(value: datetime.time, words: bool = True) -> str`
 
 Say a time of day the way it is announced in Romanian (24-hour clock).
@@ -249,16 +279,6 @@ Legal deadlines (``termene``) counted the way Romanian and Moldovan law counts t
   of that month when it has no such day (31 January + 1 month = 28 February).
 * When the last day is not a working day, the term moves to the next working
   day (see :mod:`routils.workdays`).
-
-### `add_months(value: datetime.date, months: int) -> datetime.date`
-
-Move ``months`` calendar months, clamping to the end of a shorter month.
-
->>> import datetime
->>> add_months(datetime.date(2026, 1, 31), 1)
-datetime.date(2026, 2, 28)
->>> add_months(datetime.date(2026, 12, 4), -12)
-datetime.date(2025, 12, 4)
 
 ### `legal_deadline(start: datetime.date, *, days: int = 0, months: int = 0, procedural: bool = False, country: str = 'RO') -> datetime.date`
 

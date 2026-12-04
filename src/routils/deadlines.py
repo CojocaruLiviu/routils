@@ -11,29 +11,12 @@
   day (see :mod:`routils.workdays`).
 """
 
-import calendar
 import datetime as _dt
 
+from routils.dates import add_months
 from routils.workdays import is_working_day, next_working_day
 
 __all__ = ["add_months", "legal_deadline"]
-
-
-def add_months(value: _dt.date, months: int) -> _dt.date:
-    """Move ``months`` calendar months, clamping to the end of a shorter month.
-
-    >>> import datetime
-    >>> add_months(datetime.date(2026, 1, 31), 1)
-    datetime.date(2026, 2, 28)
-    >>> add_months(datetime.date(2026, 12, 4), -12)
-    datetime.date(2025, 12, 4)
-    """
-    if isinstance(months, bool) or not isinstance(months, int):
-        raise TypeError("months must be an int")
-    index = value.year * 12 + value.month - 1 + months
-    year, month = divmod(index, 12)
-    day = min(value.day, calendar.monthrange(year, month + 1)[1])
-    return value.replace(year=year, month=month + 1, day=day)
 
 
 def legal_deadline(

@@ -2,7 +2,7 @@ import datetime as dt
 
 import pytest
 
-from routils.dates import format_date, format_date_range, month_name, parse_date, time_to_words
+from routils.dates import format_date, format_date_range, month_name, parse_date, parse_relative_date, time_to_words
 
 
 def test_month_name():
@@ -132,3 +132,43 @@ def test_format_date_range_separator_and_order():
     assert format_date_range(dt.date(2026, 7, 1), dt.date(2026, 7, 10), "-") == "1-10 iulie 2026"
     with pytest.raises(ValueError):
         format_date_range(dt.date(2026, 7, 10), dt.date(2026, 7, 1))
+
+
+FRIDAY = dt.date(2026, 12, 4)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("azi", FRIDAY),
+        ("Astăzi", FRIDAY),
+        ("mâine", dt.date(2026, 12, 5)),
+        ("maine", dt.date(2026, 12, 5)),
+        ("poimâine", dt.date(2026, 12, 6)),
+        ("ieri", dt.date(2026, 12, 3)),
+        ("alaltăieri", dt.date(2026, 12, 2)),
+        ("peste 3 zile", dt.date(2026, 12, 7)),
+        ("în 2 săptămâni", dt.date(2026, 12, 18)),
+        ("peste o săptămână", dt.date(2026, 12, 11)),
+        ("acum 5 zile", dt.date(2026, 11, 29)),
+        ("peste o lună", dt.date(2027, 1, 4)),
+        ("acum 2 luni", dt.date(2026, 10, 4)),
+        ("peste o zi", dt.date(2026, 12, 5)),
+        ("luni", dt.date(2026, 12, 7)),
+        ("vineri", dt.date(2026, 12, 11)),
+        ("vinerea viitoare", dt.date(2026, 12, 11)),
+        ("sâmbătă", dt.date(2026, 12, 5)),
+        ("Duminica", dt.date(2026, 12, 6)),
+        ("joi", dt.date(2026, 12, 10)),
+        ("marțea viitoare", dt.date(2026, 12, 8)),
+        ("25.12.2026", dt.date(2026, 12, 25)),
+    ],
+)
+def test_parse_relative_date(text, expected):
+    assert parse_relative_date(text, FRIDAY) == expected
+
+
+def test_parse_relative_date_default_today_and_invalid():
+    assert parse_relative_date("azi") == dt.date.today()
+    assert parse_relative_date("peste multe zile", FRIDAY) is None
+    assert parse_relative_date(None) is None

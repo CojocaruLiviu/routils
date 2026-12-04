@@ -6,6 +6,7 @@ and in any letter case, as well as numeric dates in the usual ``DD.MM.YYYY``
 form and ISO ``YYYY-MM-DD``.
 """
 
+import calendar
 import datetime as _dt
 import re
 
@@ -116,6 +117,23 @@ def time_to_words(value: _dt.time, words: bool = True) -> str:
     return f"ora {hour} și {count_noun(value.minute, 'minut', 'minute', 'n', digits=not words)}"
 
 
+def add_months(value: _dt.date, months: int) -> _dt.date:
+    """Move ``months`` calendar months, clamping to the end of a shorter month.
+
+    >>> import datetime
+    >>> add_months(datetime.date(2026, 1, 31), 1)
+    datetime.date(2026, 2, 28)
+    >>> add_months(datetime.date(2026, 12, 4), -12)
+    datetime.date(2025, 12, 4)
+    """
+    if isinstance(months, bool) or not isinstance(months, int):
+        raise TypeError("months must be an int")
+    index = value.year * 12 + value.month - 1 + months
+    year, month = divmod(index, 12)
+    day = min(value.day, calendar.monthrange(year, month + 1)[1])
+    return value.replace(year=year, month=month + 1, day=day)
+
+
 def format_date_range(start: _dt.date, end: _dt.date, separator: str = "\u2013") -> str:
     """Format a period the short Romanian way, writing shared parts only once.
 
@@ -139,3 +157,50 @@ def format_date_range(start: _dt.date, end: _dt.date, separator: str = "\u2013")
     if start.year == end.year:
         return f"{start.day} {MONTHS[start.month - 1]} {separator} {format_date(end)}"
     return f"{format_date(start)} {separator} {format_date(end)}"
+
+
+_RELATIVE_DAYS = {"azi": 0, "astazi": 0, "maine": 1, "poimaine": 2, "ieri": -1, "alaltaieri": -2}
+_SPAN_RE = re.compile(r"^(peste|acum|in)\s+(\d+|o|un|una)\s+(zi|zile|saptamana|saptamani|luna|luni)$")
+_SPAN_DAYS = {"zi": 1, "zile": 1, "saptamana": 7, "saptamani": 7}
+_WEEKDAY_KEYS = [strip_diacritics(day) for day in WEEKDAYS]
+_WEEKDAY_ARTICLED = ["lunea", "martea", "miercurea", "joia", "vinerea", "sambata", "duminica"]
+
+
+def parse_relative_date(value: str, today: _dt.date | None = None) -> _dt.date | None:
+    """Parse a date said relative to today, falling back to :func:`parse_date`.
+
+    Understands ``azi``/``astăzi``, ``mâine``, ``poimâine``, ``ieri``,
+    ``alaltăieri``, ``peste 3 zile`` / ``în 2 săptămâni`` / ``peste o lună``,
+    ``acum 5 zile`` and weekday names (``vineri``, ``vinerea viitoare``: the
+    next such day after today). ``today`` defaults to :meth:`datetime.date.today`.
+
+    >>> import datetime as dt
+    >>> day = dt.date(2026, 12, 4)   # a Friday
+    >>> parse_relative_date("poimâine", day)
+    datetime.date(2026, 12, 6)
+    >>> parse_relative_date("peste 2 săptămâni", day)
+    datetime.date(2026, 12, 18)
+    >>> parse_relative_date("luni", day)
+    datetime.date(2026, 12, 7)
+    >>> parse_relative_date("1 ianuarie 2027", day)
+    datetime.date(2027, 1, 1)
+    """
+    if not isinstance(value, str):
+        return None
+    base = today or _dt.date.today()
+    text = " ".join(strip_diacritics(value).lower().split())
+    if text in _RELATIVE_DAYS:
+        return base + _dt.timedelta(days=_RELATIVE_DAYS[text])
+    if match := _SPAN_RE.match(text):
+        direction, count_text, unit = match.groups()
+        count = int(count_text) if count_text.isdigit() else 1
+        sign = -1 if direction == "acum" else 1
+        if unit in _SPAN_DAYS:
+            return base + _dt.timedelta(days=sign * count * _SPAN_DAYS[unit])
+        return add_months(base, sign * count)
+    word = text.removesuffix(" viitoare").removesuffix(" viitor")
+    for names in (_WEEKDAY_KEYS, _WEEKDAY_ARTICLED):
+        if word in names:
+            ahead = (names.index(word) - base.weekday() - 1) % 7 + 1
+            return base + _dt.timedelta(days=ahead)
+    return parse_date(value)
