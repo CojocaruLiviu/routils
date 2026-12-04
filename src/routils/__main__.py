@@ -16,6 +16,8 @@ Commands:
 * ``slug TEXT [--separator SEP] [--max-length N]`` -- ASCII slug.
 * ``name TEXT [--initials]`` -- capitalize a person's name (or print its initials).
 * ``district [NAME]`` -- look up a Moldovan district and its seat; list all without NAME.
+* ``iban VALUE [--make COUNTRY]`` -- validate and format an IBAN, naming the bank
+  when known; with ``--make`` build the IBAN from a country code and a BBAN.
 * ``duration TEXT [--words]`` -- normalize a duration (``1h30m``, ``5400``, ``1:30``)
   to ``1 oră și 30 de minute`` and print the total seconds.
 """
@@ -33,7 +35,7 @@ from routils.dates import WEEKDAYS, parse_date
 from routils.districts import DISTRICTS, find_district
 from routils.durations import format_duration, parse_duration
 from routils.holidays import COUNTRIES, holidays
-from routils.iban import iban_bank_name, is_valid_iban
+from routils.iban import format_iban, iban_bank_name, is_valid_iban, make_iban
 from routils.idno import is_valid_idno
 from routils.idnp import is_valid_idnp
 from routils.money import CURRENCIES, amount_to_words, format_amount, parse_amount
@@ -111,6 +113,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_name.add_argument("--initials", action="store_true", help="print the initials instead")
     p_dist = sub.add_parser("district", help="Moldovan districts and their seats")
     p_dist.add_argument("name", nargs="*")
+    p_iban = sub.add_parser("iban", help="validate and format an IBAN, or build one from a BBAN")
+    p_iban.add_argument("value", nargs="+")
+    p_iban.add_argument("--make", metavar="COUNTRY", help="treat VALUE as a BBAN and add the CCkk prefix")
     p_dur = sub.add_parser("duration", help="normalize a duration and print it in seconds")
     p_dur.add_argument("text", nargs="+")
     p_dur.add_argument("--words", action="store_true", help="spell the counts in words")
@@ -182,6 +187,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("unknown district")
             return 1
         print(f"{entry[1]} {entry[0]}, centru: {entry[2]}")
+        return 0
+    if args.command == "iban":
+        iban = "".join(args.value)
+        if args.make:
+            try:
+                iban = make_iban(args.make, iban)
+            except ValueError as error:
+                parser.error(str(error))
+        if not is_valid_iban(iban):
+            print("invalid IBAN")
+            return 1
+        bank = iban_bank_name(iban)
+        print(format_iban(iban) + (f"  ({bank})" if bank else ""))
         return 0
     if args.command == "duration":
         text = " ".join(args.text)
