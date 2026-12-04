@@ -33,3 +33,13 @@ def test_usage_from_package():
 def test_new_in_0_5_0():
     assert routils.iban_bank_name("RO91BTRL01301205A12695XX") == "Banca Transilvania"
     assert routils.find_district("Cahul") == ("Cahul", "raion", "Cahul")
+
+
+def test_new_exports_0_6():
+    import datetime as dt
+
+    assert routils.century(1859) == "secolul al XIX-lea"
+    assert routils.percent_to_words("19%") == "nouăsprezece la sută"
+    assert routils.legal_deadline(dt.date(2026, 12, 4), days=15) == dt.date(2026, 12, 21)
+    assert routils.parse_relative_date("mâine", dt.date(2026, 12, 4)) == dt.date(2026, 12, 5)
+    assert routils.cnp_sex("1800101221144") == "M"
