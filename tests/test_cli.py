@@ -390,3 +390,21 @@ def test_postal(capsys, argv, out):
 def test_postal_invalid(capsys):
     assert main(["postal", "12"]) == 1
     assert capsys.readouterr().out.strip() == "not a RO or MD postal code"
+
+
+@pytest.mark.parametrize(
+    ("argv", "out"),
+    [
+        (["time", "14:30"], "14:30  ora paisprezece și treizeci de minute"),
+        (["time", "zece", "fără", "un", "sfert"], "09:45  ora nouă și patruzeci și cinci de minute"),
+        (["time", "9.05", "--digits"], "09:05  ora 9 și 5 minute"),
+    ],
+)
+def test_time(capsys, argv, out):
+    assert main(argv) == 0
+    assert capsys.readouterr().out.strip() == out
+
+
+def test_time_invalid():
+    with pytest.raises(SystemExit):
+        main(["time", "25:00"])
