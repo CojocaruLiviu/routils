@@ -16,6 +16,8 @@ Commands:
 * ``slug TEXT [--separator SEP] [--max-length N]`` -- ASCII slug.
 * ``name TEXT [--initials]`` -- capitalize a person's name (or print its initials).
 * ``district [NAME]`` -- look up a Moldovan district and its seat; list all without NAME.
+* ``duration TEXT [--words]`` -- normalize a duration (``1h30m``, ``5400``, ``1:30``)
+  to ``1 oră și 30 de minute`` and print the total seconds.
 """
 
 import argparse
@@ -29,6 +31,7 @@ from routils.cui import is_valid_cui
 from routils.cyrillic import cyrillic_to_latin
 from routils.dates import WEEKDAYS, parse_date
 from routils.districts import DISTRICTS, find_district
+from routils.durations import format_duration, parse_duration
 from routils.holidays import COUNTRIES, holidays
 from routils.iban import iban_bank_name, is_valid_iban
 from routils.idno import is_valid_idno
@@ -108,6 +111,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_name.add_argument("--initials", action="store_true", help="print the initials instead")
     p_dist = sub.add_parser("district", help="Moldovan districts and their seats")
     p_dist.add_argument("name", nargs="*")
+    p_dur = sub.add_parser("duration", help="normalize a duration and print it in seconds")
+    p_dur.add_argument("text", nargs="+")
+    p_dur.add_argument("--words", action="store_true", help="spell the counts in words")
     args = parser.parse_args(argv)
 
     if args.command == "check":
@@ -176,6 +182,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("unknown district")
             return 1
         print(f"{entry[1]} {entry[0]}, centru: {entry[2]}")
+        return 0
+    if args.command == "duration":
+        text = " ".join(args.text)
+        seconds = int(text) if text.isdigit() else parse_duration(text)
+        if seconds is None:
+            parser.error(f"not a duration: {text!r} (try 2 ore și 5 minute, 1h30m or 1:30)")
+        print(f"{format_duration(seconds, words=args.words)} ({seconds} s)")
         return 0
     print(cyrillic_to_latin(" ".join(args.text)))
     return 0

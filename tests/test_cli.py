@@ -161,3 +161,22 @@ def test_utf8_stdout_left_alone(monkeypatch):
     monkeypatch.setattr(sys, "stdout", stream)
     main(["slug", "x"])
     assert stream.encoding == "utf-8"
+
+
+@pytest.mark.parametrize(
+    ("argv", "out"),
+    [
+        (["duration", "1h30m"], "1 oră și 30 de minute (5400 s)"),
+        (["duration", "5400"], "1 oră și 30 de minute (5400 s)"),
+        (["duration", "2", "ore", "și", "5", "minute", "--words"], "două ore și cinci minute (7500 s)"),
+        (["duration", "0:00:00"], "0 secunde (0 s)"),
+    ],
+)
+def test_duration(capsys, argv, out):
+    assert main(argv) == 0
+    assert capsys.readouterr().out.strip() == out
+
+
+def test_duration_invalid():
+    with pytest.raises(SystemExit):
+        main(["duration", "mâine"])

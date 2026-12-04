@@ -13,7 +13,7 @@ from routils.cyrillic import cyrillic_to_latin
 from routils.dates import format_date, parse_date, time_to_words
 from routils.diacritics import fix_mojibake, normalize_diacritics, strip_diacritics
 from routils.districts import find_district
-from routils.durations import format_duration
+from routils.durations import format_duration, parse_duration
 from routils.holidays import is_holiday
 from routils.iban import format_iban, iban_bank_name, is_valid_iban, make_iban
 from routils.idno import is_valid_idno
@@ -68,6 +68,7 @@ __all__ = [
     "ordinal",
     "parse_amount",
     "parse_date",
+    "parse_duration",
     "slugify",
     "split_gross",
     "strip_diacritics",
