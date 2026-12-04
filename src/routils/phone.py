@@ -51,20 +51,26 @@ def normalize_phone(value: str) -> str | None:
     return f"+{COUNTRIES[country][0]}{national}"
 
 
-def format_phone(value: str) -> str | None:
+def format_phone(value: str, national: bool = False) -> str | None:
     """Return a readable international form: ``+373 69 123 456`` / ``+40 722 123 456``.
+
+    With ``national=True`` the number is written as dialled inside the country,
+    with the trunk ``0``: ``069 123 456`` / ``0722 123 456``. Bucharest numbers
+    keep their two-digit area code apart: ``021 315 1234``.
 
     >>> format_phone("+40721234567")
     '+40 721 234 567'
+    >>> format_phone("+37369123456", national=True)
+    '069 123 456'
     """
     parsed = parse_phone(value)
     if not parsed:
         return None
     country, n = parsed
-    code = COUNTRIES[country][0]
-    if country == "MD":
-        return f"+{code} {n[:2]} {n[2:5]} {n[5:]}"
-    return f"+{code} {n[:3]} {n[3:6]} {n[6:]}"
+    prefix = "0" if national else f"+{COUNTRIES[country][0]} "
+    if country == "MD" or n.startswith(("21", "31")):  # Bucharest has a two-digit area code
+        return f"{prefix}{n[:2]} {n[2:5]} {n[5:]}"
+    return f"{prefix}{n[:3]} {n[3:6]} {n[6:]}"
 
 
 def is_mobile(value: str) -> bool:
