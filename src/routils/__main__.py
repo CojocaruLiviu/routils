@@ -8,7 +8,8 @@ Commands:
 * ``cnp VALUE`` -- decode a Romanian CNP: birth date, sex, age and county.
 * ``words AMOUNT [--currency RON|MDL|EUR|USD|UAH|GBP|CHF]`` -- spell a money amount.
 * ``translit TEXT`` -- Moldovan Cyrillic to Latin.
-* ``holidays YEAR [--country RO|MD]`` -- list the public holidays of a year.
+* ``holidays [YEAR] [--country RO|MD] [--next]`` -- list the public holidays of a year;
+  ``--next`` shows the next holiday after today and how many days are left.
 * ``workdays START END [--country RO|MD]`` -- count working days, both ends
   included; dates as ``1.12.2026``, ``2026-12-01`` or ``1 decembrie 2026``.
   ``workdays 12.2026`` (or ``2026-12``) counts a whole month.
@@ -42,6 +43,7 @@ Commands:
 """
 
 import argparse
+import datetime as _dt
 import io
 import re
 import sys
@@ -56,7 +58,7 @@ from routils.dates import WEEKDAYS, format_date, parse_date, parse_relative_date
 from routils.deadlines import legal_deadline
 from routils.districts import DISTRICTS, find_district
 from routils.durations import format_duration, parse_duration
-from routils.holidays import COUNTRIES, holiday_name, holidays
+from routils.holidays import COUNTRIES, holiday_name, holidays, next_holiday
 from routils.iban import format_iban, iban_bank_name, is_valid_iban, make_iban
 from routils.idno import is_valid_idno
 from routils.idnp import is_valid_idnp
@@ -87,6 +89,11 @@ CHECKS: list[tuple[str, Callable[[str], bool]]] = [
 ]
 
 
+def _today() -> _dt.date:
+    """Today's date; a function so tests can pin it."""
+    return _dt.date.today()
+
+
 def identify(value: str) -> list[str]:
     """Return the names of the identifier kinds ``value`` is valid as."""
     return [name for name, check in CHECKS if check(value)]
@@ -115,7 +122,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_tr = sub.add_parser("translit", help="Moldovan Cyrillic to Latin")
     p_tr.add_argument("text", nargs="+")
     p_hol = sub.add_parser("holidays", help="list the public holidays of a year")
-    p_hol.add_argument("year", type=int)
+    p_hol.add_argument("year", type=int, nargs="?")
+    p_hol.add_argument("--next", action="store_true", help="the next holiday after today")
     p_hol.add_argument("--country", default="RO", type=str.upper, choices=COUNTRIES)
     p_work = sub.add_parser("workdays", help="count working days between two dates (both included)")
     p_work.add_argument("start")
@@ -201,6 +209,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(amount_to_words(args.amount, args.currency))
         except (ArithmeticError, ValueError):
             parser.error(f"invalid amount: {args.amount!r}")
+        return 0
+    if args.command == "holidays" and (args.next or args.year is None):
+        today = _today()
+        upcoming, upcoming_name = next_holiday(today, args.country)
+        left = count_noun((upcoming - today).days, "zi", "zile", "f", digits=True)
+        print(f"{format_date(upcoming, weekday=True)}  {upcoming_name} (peste {left})")
         return 0
     if args.command == "holidays":
         try:

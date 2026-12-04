@@ -408,3 +408,28 @@ def test_time(capsys, argv, out):
 def test_time_invalid():
     with pytest.raises(SystemExit):
         main(["time", "25:00"])
+
+
+@pytest.mark.parametrize(
+    ("argv", "out"),
+    [
+        (["holidays", "--next"], "vineri, 25 decembrie 2026  Crăciunul (peste 21 de zile)"),
+        (["holidays"], "vineri, 25 decembrie 2026  Crăciunul (peste 21 de zile)"),
+        (["holidays", "--next", "--country", "MD"], "vineri, 25 decembrie 2026  Nașterea lui Isus Hristos (Crăciunul pe stil nou) (peste 21 de zile)"),
+    ],
+)
+def test_holidays_next(capsys, monkeypatch, argv, out):
+    monkeypatch.setattr("routils.__main__._today", lambda: dt.date(2026, 12, 4))
+    assert main(argv) == 0
+    assert capsys.readouterr().out.strip() == out
+
+
+def test_holidays_next_tomorrow(capsys, monkeypatch):
+    monkeypatch.setattr("routils.__main__._today", lambda: dt.date(2026, 11, 29))
+    assert main(["holidays", "--next"]) == 0
+    assert capsys.readouterr().out.strip().endswith("(peste 1 zi)")
+
+
+def test_holidays_next_real_today(capsys):
+    assert main(["holidays", "--next"]) == 0
+    assert "(peste " in capsys.readouterr().out
