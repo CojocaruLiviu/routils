@@ -1,3 +1,4 @@
+import datetime as dt
 import io
 import os
 import subprocess
@@ -6,7 +7,7 @@ import sys
 import pytest
 
 from routils.__main__ import identify, main
-from routils.cnp import cnp_check_digit
+from routils.cnp import cnp_check_digit, make_cnp
 
 
 def test_identify():
@@ -227,7 +228,7 @@ def test_deadline_invalid(argv):
 def test_cnp(capsys):
     assert main(["cnp", "2960229460013"]) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0].startswith("născut: 29 februarie 1996 (") and lines[0].endswith(" ani)")
+    assert lines[0].startswith("născut: 29 februarie 1996 (") and lines[0].endswith(" de ani)")
     assert lines[1:] == ["sex:    feminin", "județ:  București, Sectorul 6"]
 
 
@@ -258,3 +259,10 @@ def test_date(capsys, argv, out):
 def test_date_invalid(argv):
     with pytest.raises(SystemExit):
         main(argv)
+
+
+@pytest.mark.parametrize(("years", "text"), [(1, "1 an"), (19, "19 ani"), (20, "20 de ani"), (46, "46 de ani")])
+def test_cnp_age_wording(capsys, years, text):
+    born = dt.date.today().replace(month=1, day=1).replace(year=dt.date.today().year - years)
+    assert main(["cnp", make_cnp(born, "M")]) == 0
+    assert capsys.readouterr().out.splitlines()[0].endswith(f"({text})")
