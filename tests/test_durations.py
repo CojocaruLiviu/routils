@@ -107,3 +107,28 @@ def test_format_stay_words_and_order():
     assert format_stay(dt.date(2026, 7, 1), dt.date(2026, 7, 1), words=True) == "o zi"
     with pytest.raises(ValueError):
         format_stay(dt.date(2026, 7, 2), dt.date(2026, 7, 1))
+
+
+@pytest.mark.parametrize(
+    ("seconds", "kwargs", "text"),
+    [
+        (0, {}, "0 s"),
+        (45, {}, "45 s"),
+        (7500, {}, "2 h 5 min"),
+        (90061, {}, "1 z 1 h 1 min 1 s"),
+        (90061, {"max_units": 2}, "1 z 1 h"),
+        (5400, {}, "1 h 30 min"),
+    ],
+)
+def test_format_duration_short(seconds, kwargs, text):
+    assert format_duration(seconds, short=True, **kwargs) == text
+
+
+def test_short_round_trips_through_parse_duration():
+    for seconds in (45, 5400, 7500, 90061):
+        assert parse_duration(format_duration(seconds, short=True)) == seconds
+
+
+def test_short_and_words_conflict():
+    with pytest.raises(ValueError):
+        format_duration(60, words=True, short=True)

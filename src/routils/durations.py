@@ -25,11 +25,17 @@ def _join(parts: list[str]) -> str:
     return ", ".join(parts[:-1]) + " și " + parts[-1]
 
 
-def format_duration(value: int | _dt.timedelta, words: bool = False, max_units: int | None = None) -> str:
+_SHORT = {"zi": "z", "oră": "h", "minut": "min", "secundă": "s"}
+
+
+def format_duration(
+    value: int | _dt.timedelta, words: bool = False, max_units: int | None = None, short: bool = False
+) -> str:
     """Spell a duration given in seconds or as a :class:`~datetime.timedelta`.
 
     Counts are written in digits by default, in words with ``words=True``.
     ``max_units`` keeps only the largest non-zero units, rounding the rest down.
+    ``short=True`` gives the compact form used in timetables: ``2 h 5 min``.
 
     >>> format_duration(7500)
     '2 ore și 5 minute'
@@ -37,6 +43,8 @@ def format_duration(value: int | _dt.timedelta, words: bool = False, max_units: 
     'o zi, trei ore și douăzeci de minute'
     >>> format_duration(90061, max_units=2)
     '1 zi și 1 oră'
+    >>> format_duration(7500, short=True)
+    '2 h 5 min'
     """
     if isinstance(value, _dt.timedelta):
         seconds = int(value.total_seconds())
@@ -48,16 +56,20 @@ def format_duration(value: int | _dt.timedelta, words: bool = False, max_units: 
         raise ValueError("duration must not be negative")
     if max_units is not None and max_units < 1:
         raise ValueError("max_units must be at least 1")
+    if short and words:
+        raise ValueError("short and words cannot be combined")
     parts = []
     for size, singular, plural, gender in _UNITS:
         count, seconds = divmod(seconds, size)
-        if count:
+        if count and short:
+            parts.append(f"{count} {_SHORT[singular]}")
+        elif count:
             parts.append(count_noun(count, singular, plural, gender, digits=not words))
     if max_units is not None:
         parts = parts[:max_units]
     if not parts:
-        return "zero secunde" if words else "0 secunde"
-    return _join(parts)
+        return "0 s" if short else "zero secunde" if words else "0 secunde"
+    return " ".join(parts) if short else _join(parts)
 
 
 _UNIT_WORDS = {
