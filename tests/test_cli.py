@@ -353,3 +353,21 @@ def test_phone(capsys, argv, out):
 def test_phone_invalid(capsys):
     assert main(["phone", "12345"]) == 1
     assert capsys.readouterr().out.strip() == "not an MD or RO phone number"
+
+
+@pytest.mark.parametrize(
+    ("argv", "out"),
+    [
+        (["plate", "cj12abc"], "CJ 12 ABC (RO, județul Cluj)"),
+        (["plate", "B", "123", "XYZ"], "B 123 XYZ (RO, București)"),
+        (["plate", "kba-123"], "KBA 123 (MD)"),
+    ],
+)
+def test_plate(capsys, argv, out):
+    assert main(argv) == 0
+    assert capsys.readouterr().out.strip() == out
+
+
+def test_plate_invalid(capsys):
+    assert main(["plate", "12345"]) == 1
+    assert capsys.readouterr().out.strip() == "not a valid plate"
