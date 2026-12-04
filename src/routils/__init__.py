@@ -11,7 +11,15 @@ from routils.cnp import cnp_age, cnp_birth_date, cnp_county, cnp_sex, is_valid_c
 from routils.counties import county_seat, find_county
 from routils.cui import is_valid_cui
 from routils.cyrillic import cyrillic_to_latin
-from routils.dates import format_date, format_date_range, parse_date, parse_relative_date, time_to_words
+from routils.dates import (
+    age,
+    format_date,
+    format_date_range,
+    parse_date,
+    parse_relative_date,
+    parse_time,
+    time_to_words,
+)
 from routils.deadlines import legal_deadline
 from routils.diacritics import fix_mojibake, normalize_diacritics, strip_diacritics
 from routils.districts import find_district
@@ -31,7 +39,7 @@ from routils.plural import count_noun
 from routils.postal import is_valid_postal_code, normalize_postal_code, postal_county
 from routils.roman import century, from_roman, to_roman
 from routils.slugs import slugify
-from routils.vat import add_vat, split_gross, vat_amount
+from routils.vat import add_vat, split_gross, vat_amount, vat_breakdown
 from routils.workdays import add_working_days, is_working_day, working_days_between, working_days_in_month
 
 __version__ = "0.7.0"
@@ -39,6 +47,7 @@ __version__ = "0.7.0"
 __all__ = [
     "add_vat",
     "add_working_days",
+    "age",
     "amount_in_full",
     "amount_to_words",
     "capitalize_name",
@@ -88,6 +97,7 @@ __all__ = [
     "parse_date",
     "parse_duration",
     "parse_relative_date",
+    "parse_time",
     "percent_to_words",
     "postal_county",
     "slugify",
@@ -97,6 +107,7 @@ __all__ = [
     "time_to_words",
     "to_roman",
     "vat_amount",
+    "vat_breakdown",
     "words_to_number",
     "working_days_between",
     "working_days_in_month",
