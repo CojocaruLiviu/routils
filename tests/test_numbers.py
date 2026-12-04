@@ -1,6 +1,8 @@
+from decimal import Decimal
+
 import pytest
 
-from routils.numbers import needs_de, number_to_words
+from routils.numbers import decimal_to_words, needs_de, number_to_words, percent_to_words
 
 
 @pytest.mark.parametrize(
@@ -73,3 +75,46 @@ def test_rejects_bad_gender_and_range():
         number_to_words(3, gender="x")
     with pytest.raises(ValueError):
         number_to_words(10**12)
+
+
+@pytest.mark.parametrize(
+    ("value", "words"),
+    [
+        (7, "șapte"),
+        ("3,14", "trei virgulă paisprezece"),
+        ("3.14", "trei virgulă paisprezece"),
+        ("0,05", "zero virgulă zero cinci"),
+        ("2,50", "doi virgulă cincizeci"),
+        ("3,141", "trei virgulă o sută patruzeci și unu"),
+        ("10,0", "zece virgulă zero"),
+        (Decimal("-1.5"), "minus unu virgulă cinci"),
+        (Decimal("1E+2"), "o sută"),
+        ("1.234,5", "o mie două sute treizeci și patru virgulă cinci"),
+    ],
+)
+def test_decimal_to_words(value, words):
+    assert decimal_to_words(value) == words
+
+
+def test_decimal_to_words_gender():
+    assert decimal_to_words("2,2", gender="f") == "două virgulă doi"
+
+
+@pytest.mark.parametrize("value", ["abc", "", "1,2,3", "1.2.3", Decimal("NaN"), Decimal("Infinity")])
+def test_decimal_to_words_invalid(value):
+    with pytest.raises(ValueError):
+        decimal_to_words(value)
+
+
+@pytest.mark.parametrize("value", [1.5, True, None])
+def test_decimal_to_words_type(value):
+    with pytest.raises(TypeError):
+        decimal_to_words(value)
+
+
+@pytest.mark.parametrize(
+    ("value", "words"),
+    [(19, "nouăsprezece la sută"), ("20%", "douăzeci la sută"), (" 2,5 % ", "doi virgulă cinci la sută"), ("100", "o sută la sută")],
+)
+def test_percent_to_words(value, words):
+    assert percent_to_words(value) == words
