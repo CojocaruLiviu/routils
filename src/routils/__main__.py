@@ -23,6 +23,7 @@ Commands:
 * ``name TEXT [--initials]`` -- capitalize a person's name (or print its initials).
 * ``phone VALUE`` -- normalize a Moldovan or Romanian phone number: E.164,
   international and national forms, mobile or landline.
+* ``plate VALUE`` -- format a RO or MD vehicle plate and name the county of a RO one.
 * ``county [NAME]`` -- look up a Romanian county by name, plate code or seat; list
   all without NAME.
 * ``district [NAME]`` -- look up a Moldovan district and its seat; list all without NAME.
@@ -60,7 +61,7 @@ from routils.names import capitalize_name, initials
 from routils.numbers import GENDERS, decimal_to_words, words_to_number
 from routils.ordinals import ordinal
 from routils.phone import format_phone, is_mobile, normalize_phone, parse_phone
-from routils.plates import is_valid_plate
+from routils.plates import format_plate, is_valid_plate, plate_country, plate_county
 from routils.plural import count_noun
 from routils.postal import is_valid_postal_code
 from routils.roman import century, from_roman, to_roman
@@ -142,6 +143,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_name.add_argument("--initials", action="store_true", help="print the initials instead")
     p_phone = sub.add_parser("phone", help="normalize an MD or RO phone number")
     p_phone.add_argument("value", nargs="+")
+    p_plate = sub.add_parser("plate", help="format a RO or MD vehicle plate")
+    p_plate.add_argument("value", nargs="+")
     p_county = sub.add_parser("county", help="Romanian counties, plate codes and seats")
     p_county.add_argument("name", nargs="*")
     p_dist = sub.add_parser("district", help="Moldovan districts and their seats")
@@ -277,6 +280,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 1
         kind = "mobil" if is_mobile(raw) else "fix"
         print(f"{normalize_phone(raw)}  {format_phone(raw)}  {format_phone(raw, national=True)}  ({parsed[0]}, {kind})")
+        return 0
+    if args.command == "plate":
+        plate = "".join(args.value)
+        plate_from = plate_country(plate)
+        if plate_from is None:
+            print("not a valid plate")
+            return 1
+        county_of_plate = plate_county(plate)
+        where = plate_from
+        if county_of_plate:
+            where += ", " + (county_of_plate if county_of_plate == "București" else f"județul {county_of_plate}")
+        print(f"{format_plate(plate)} ({where})")
         return 0
     if args.command == "county":
         if not args.name:
