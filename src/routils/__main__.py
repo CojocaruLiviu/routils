@@ -189,17 +189,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"{entry[1]} {entry[0]}, centru: {entry[2]}")
         return 0
     if args.command == "iban":
-        value = "".join(args.value)
+        iban = "".join(args.value)
         if args.make:
             try:
-                value = make_iban(args.make, value)
+                iban = make_iban(args.make, iban)
             except ValueError as error:
                 parser.error(str(error))
-        if not is_valid_iban(value):
+        if not is_valid_iban(iban):
             print("invalid IBAN")
             return 1
-        bank = iban_bank_name(value)
-        print(format_iban(value) + (f"  ({bank})" if bank else ""))
+        bank = iban_bank_name(iban)
+        print(format_iban(iban) + (f"  ({bank})" if bank else ""))
         return 0
     if args.command == "duration":
         text = " ".join(args.text)
