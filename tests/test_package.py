@@ -62,3 +62,15 @@ def test_new_exports_0_8():
     assert routils.parse_time("zece fără un sfert") == dt.time(9, 45)
     assert routils.age(dt.date(2016, 12, 10), dt.date(2026, 12, 4)) == 9
     assert routils.vat_breakdown([("100", 21)]) == [(Decimal("21"), Decimal("100.00"), Decimal("21.00"))]
+
+
+def test_console_script_points_to_main():
+    tomllib = __import__("pytest").importorskip("tomllib")
+    from pathlib import Path
+
+    from routils.__main__ import main
+
+    project = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    module, _, function = project["scripts"]["routils"].partition(":")
+    assert getattr(importlib.import_module(module), function) is main
+    assert project["version"] == routils.__version__

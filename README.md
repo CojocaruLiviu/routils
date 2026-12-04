@@ -77,6 +77,7 @@ python -m routils postal 030167               # -> 030167 (București, Sectorul 
 
 ```
 python -m venv .venv
+.venv/Scripts/python -m pip install -e .   # optional: installs the `routils` command (same as python -m routils)
 .venv/Scripts/python -m pip install pytest   # Windows
 .venv/Scripts/python -m pytest              # unit tests + docstring examples
 .venv/Scripts/python scripts/gen_docs.py   # regenerate docs/API.md after changing a docstring
