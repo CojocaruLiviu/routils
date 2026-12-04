@@ -7,6 +7,8 @@ Commands:
   Romanian or Moldovan IBAN the bank is named when known.
 * ``cnp VALUE`` -- decode a Romanian CNP: birth date, sex, age and county.
 * ``words AMOUNT [--currency RON|MDL|EUR|USD|UAH|GBP|CHF]`` -- spell a money amount.
+* ``split TOTAL PARTS [--last-takes-rest] [--currency CODE]`` -- installments that
+  add up exactly to the total.
 * ``translit TEXT`` -- Moldovan Cyrillic to Latin.
 * ``holidays [YEAR] [--country RO|MD] [--next]`` -- list the public holidays of a year;
   ``--next`` shows the next holiday after today and how many days are left.
@@ -72,7 +74,7 @@ from routils.holidays import COUNTRIES, holiday_name, holidays, holidays_between
 from routils.iban import format_iban, iban_bank_name, is_valid_iban, make_iban
 from routils.idno import is_valid_idno
 from routils.idnp import is_valid_idnp
-from routils.money import CURRENCIES, amount_to_words, format_amount, parse_amount
+from routils.money import CURRENCIES, amount_to_words, format_amount, parse_amount, split_amount
 from routils.names import capitalize_name, initials
 from routils.numbers import GENDERS, decimal_to_words, words_to_number
 from routils.ordinals import ordinal
@@ -129,6 +131,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_words = sub.add_parser("words", help="spell a money amount in Romanian")
     p_words.add_argument("amount")
     p_words.add_argument("--currency", default="RON", choices=sorted(CURRENCIES))
+    p_split = sub.add_parser("split", help="split an amount into equal installments")
+    p_split.add_argument("total")
+    p_split.add_argument("parts", type=int)
+    p_split.add_argument("--last-takes-rest", action="store_true", help="put the extra bani on the last payment")
+    p_split.add_argument("--currency", type=str.upper)
     p_tr = sub.add_parser("translit", help="Moldovan Cyrillic to Latin")
     p_tr.add_argument("text", nargs="+")
     p_hol = sub.add_parser("holidays", help="list the public holidays of a year")
@@ -223,6 +230,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(amount_to_words(args.amount, args.currency))
         except (ArithmeticError, ValueError):
             parser.error(f"invalid amount: {args.amount!r}")
+        return 0
+    if args.command == "split":
+        total = parse_amount(args.total)
+        if total is None or args.parts < 1:
+            parser.error("TOTAL must be an amount (1.234,56) and PARTS at least 1")
+        payments = split_amount(total, args.parts, args.last_takes_rest)
+        width = len(str(args.parts))
+        for index, payment in enumerate(payments, 1):
+            print(f"{index:>{width}}. {format_amount(payment, args.currency)}")
         return 0
     if args.command == "holidays" and (args.next or args.year is None):
         today = _today()
