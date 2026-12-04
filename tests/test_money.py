@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import pytest
 
-from routils.money import amount_in_full, amount_to_words, count_noun, format_amount, parse_amount
+from routils.money import amount_in_full, amount_to_words, count_noun, format_amount, parse_amount, split_amount
 
 
 @pytest.mark.parametrize(
@@ -176,3 +176,31 @@ def test_gbp_chf(amount, currency, words):
 @pytest.mark.parametrize("text", ["12,50 £", "12.50 GBP", "12,50 chf"])
 def test_parse_gbp_chf_suffix(text):
     assert parse_amount(text) == Decimal("12.50")
+
+
+@pytest.mark.parametrize(
+    ("total", "parts", "expected"),
+    [
+        ("100", 3, ["33.34", "33.33", "33.33"]),
+        ("100", 4, ["25.00", "25.00", "25.00", "25.00"]),
+        (1, 1, ["1.00"]),
+        ("0.05", 3, ["0.02", "0.02", "0.01"]),
+        ("0.01", 3, ["0.01", "0.00", "0.00"]),
+        (Decimal("1234.567"), 2, ["617.29", "617.28"]),
+        ("-10", 3, ["-3.34", "-3.33", "-3.33"]),
+    ],
+)
+def test_split_amount(total, parts, expected):
+    result = split_amount(total, parts)
+    assert [str(x) for x in result] == expected
+    assert sum(result) == Decimal(total).quantize(Decimal("0.01"), rounding="ROUND_HALF_UP")
+
+
+def test_split_amount_last_takes_rest():
+    assert [str(x) for x in split_amount("1000", 6, last_takes_rest=True)] == ["166.66"] * 5 + ["166.70"]
+
+
+@pytest.mark.parametrize(("args", "error"), [(("100", 0), ValueError), (("100", 1.5), TypeError), (("100", True), TypeError), ((1.5, 2), TypeError)])
+def test_split_amount_errors(args, error):
+    with pytest.raises(error):
+        split_amount(*args)
