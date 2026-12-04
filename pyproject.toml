@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "routils"
-version = "0.7.0"
+version = "0.8.0"
 description = "Small utilities for Romanian and Moldovan data: IDNP/CNP, IBAN and bank names, VAT, Moldovan districts, phones, plates, dates, holidays and working days, ordinals, names, slugs, amounts in words, Cyrillic transliteration."
 readme = "README.md"
 license = { text = "MIT" }

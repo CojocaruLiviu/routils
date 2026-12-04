@@ -42,7 +42,7 @@ from routils.slugs import slugify
 from routils.vat import add_vat, split_gross, vat_amount, vat_breakdown
 from routils.workdays import add_working_days, is_working_day, working_days_between, working_days_in_month
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 __all__ = [
     "add_vat",
