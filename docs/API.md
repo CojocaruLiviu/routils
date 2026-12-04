@@ -11,6 +11,7 @@ Generated from the docstrings by `scripts/gen_docs.py`; do not edit by hand.
 - [`routils.diacritics`](#routilsdiacritics)
 - [`routils.districts`](#routilsdistricts)
 - [`routils.durations`](#routilsdurations)
+- [`routils.fraction`](#routilsfraction)
 - [`routils.holidays`](#routilsholidays)
 - [`routils.iban`](#routilsiban)
 - [`routils.idno`](#routilsidno)
@@ -385,6 +386,32 @@ style ``H:MM`` or ``H:MM:SS``. Diacritics are optional.
 97200
 >>> parse_duration("1:05:30")
 3930
+
+## routils.fraction
+
+Fractions in Romanian words: ``o doime``, ``trei pătrimi``, ``doi întregi și o zecime``.
+
+Denominators 2 to 10, 100 and 1000 have their own nouns (``doime``,
+``treime``, ..., ``zecime``, ``sutime``, ``miime``); they are feminine, so the
+numerator agrees: ``o treime``, ``două treimi``, ``douăzeci de sutimi``. With
+``common=True`` the everyday words are used for halves and quarters:
+``o jumătate``, ``un sfert``, ``trei sferturi``.
+
+### `fraction_to_words(numerator: int | fractions.Fraction, denominator: int | None = None, common: bool = False) -> str`
+
+Spell ``numerator / denominator`` (or a :class:`~fractions.Fraction`) in Romanian.
+
+The fraction is not reduced: ``2/4`` is ``două pătrimi``. A numerator at
+least as large as the denominator gives whole units first.
+
+>>> fraction_to_words(3, 4)
+'trei pătrimi'
+>>> fraction_to_words(3, 4, common=True)
+'trei sferturi'
+>>> fraction_to_words(Fraction(1, 2), common=True)
+'o jumătate'
+>>> fraction_to_words(21, 10)
+'doi întregi și o zecime'
 
 ## routils.holidays
 
