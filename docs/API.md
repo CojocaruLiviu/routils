@@ -125,6 +125,15 @@ Return True if ``value`` is a well-formed CUI/CIF with a correct check digit.
 
 Spaces and an ``RO`` prefix are accepted.
 
+### `make_cui(body: int | str) -> str`
+
+Append the check digit to a CUI body (1 to 9 digits), for fixtures and sample data.
+
+>>> make_cui(1439984)
+'14399840'
+>>> make_cui("1")
+'19'
+
 ### `normalize_cui(value: str) -> str`
 
 Strip spaces and an optional ``RO`` prefix: ``"RO 1439 9840"`` -> ``"14399840"``.
