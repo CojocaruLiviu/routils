@@ -4,8 +4,8 @@ Small, dependency-free Python utilities for Romanian and Moldovan data.
 
 ## Planned
 
-- [x] IDNP (Moldova) validation: `routils.idnp.is_valid_idnp`
-- [x] IDNO (Moldova, companies) validation: `routils.idno.is_valid_idno`, `md_code_kind`
+- [x] IDNP (Moldova) validation: `routils.idnp.is_valid_idnp`, `make_idnp`
+- [x] IDNO (Moldova, companies) validation: `routils.idno.is_valid_idno`, `md_code_kind`, `make_idno`
 - [x] CNP (Romania) validation: `routils.cnp.is_valid_cnp`, `cnp_birth_date`, `cnp_county`, `cnp_sex`, `cnp_age`, `make_cnp` (test fixtures)
 - [x] Romanian counties: `routils.counties.COUNTIES`, `county_by_cnp_code`, `county_by_plate_code`
 - [x] CUI/CIF (Romania) validation: `routils.cui.is_valid_cui`, `normalize_cui`, `make_cui`

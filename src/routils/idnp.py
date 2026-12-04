@@ -26,3 +26,33 @@ def is_valid_idnp(value: str) -> bool:
     if len(digits) != 13 or not digits.isdigit():
         return False
     return idnp_check_digit(digits[:12]) == int(digits[12])
+
+
+def make_md_code(kind: str, year: int, office: int, serial: int) -> str:
+    """Build a 13-digit Moldovan code: ``kind`` digit, year, office, serial, check digit.
+
+    ``kind`` is ``"2"`` for an IDNP and ``"1"`` for an IDNO; see :func:`make_idnp`.
+    """
+    if kind not in ("1", "2"):
+        raise ValueError('kind must be "1" (IDNO) or "2" (IDNP)')
+    if not 1990 <= year <= 2999:
+        raise ValueError("year must be between 1990 and 2999")
+    if not 0 <= office <= 999:
+        raise ValueError("office must be between 0 and 999")
+    if not 0 <= serial <= 99999:
+        raise ValueError("serial must be between 0 and 99999")
+    first12 = f"{kind}{year % 1000:03d}{office:03d}{serial:05d}"
+    return first12 + str(idnp_check_digit(first12))
+
+
+def make_idnp(year: int = 2002, office: int = 0, serial: int = 1) -> str:
+    """Build a valid IDNP, for test fixtures and sample data.
+
+    The layout follows real numbers: ``2``, the last three digits of the year
+    the number was assigned, a three-digit office code, a five-digit serial
+    and the check digit.
+
+    >>> make_idnp(2002, 0, 9)
+    '2002000000097'
+    """
+    return make_md_code("2", year, office, serial)

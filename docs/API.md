@@ -473,6 +473,15 @@ Return True if ``value`` is a well-formed IDNO with a correct check digit.
 
 Spaces are ignored.
 
+### `make_idno(year: int = 2003, office: int = 0, serial: int = 1) -> str`
+
+Build a valid IDNO (company code), for test fixtures and sample data.
+
+Same layout as :func:`routils.idnp.make_idnp`, starting with ``1``.
+
+>>> make_idno(2003, 600, 12345)
+'1003600123459'
+
 ### `md_code_kind(value: str) -> str | None`
 
 Classify a Moldovan 13-digit code: ``"IDNO"`` (company), ``"IDNP"`` (person) or ``None``.
@@ -494,6 +503,23 @@ Return the check digit for the first 12 digits of an IDNP.
 Return True if ``value`` is a well-formed IDNP with a correct check digit.
 
 Spaces are ignored, so ``"2002 0000 0000 9"`` is accepted.
+
+### `make_idnp(year: int = 2002, office: int = 0, serial: int = 1) -> str`
+
+Build a valid IDNP, for test fixtures and sample data.
+
+The layout follows real numbers: ``2``, the last three digits of the year
+the number was assigned, a three-digit office code, a five-digit serial
+and the check digit.
+
+>>> make_idnp(2002, 0, 9)
+'2002000000097'
+
+### `make_md_code(kind: str, year: int, office: int, serial: int) -> str`
+
+Build a 13-digit Moldovan code: ``kind`` digit, year, office, serial, check digit.
+
+``kind`` is ``"2"`` for an IDNP and ``"1"`` for an IDNO; see :func:`make_idnp`.
 
 ## routils.money
 
