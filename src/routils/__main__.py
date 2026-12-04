@@ -24,6 +24,8 @@ Commands:
 * ``phone VALUE`` -- normalize a Moldovan or Romanian phone number: E.164,
   international and national forms, mobile or landline.
 * ``plate VALUE`` -- format a RO or MD vehicle plate and name the county of a RO one.
+* ``postal VALUE`` -- normalize a RO or MD postal code; name the county (and the
+  București sector) of a Romanian one.
 * ``county [NAME]`` -- look up a Romanian county by name, plate code or seat; list
   all without NAME.
 * ``district [NAME]`` -- look up a Moldovan district and its seat; list all without NAME.
@@ -63,7 +65,7 @@ from routils.ordinals import ordinal
 from routils.phone import format_phone, is_mobile, normalize_phone, parse_phone
 from routils.plates import format_plate, is_valid_plate, plate_country, plate_county
 from routils.plural import count_noun
-from routils.postal import is_valid_postal_code
+from routils.postal import bucharest_sector, is_valid_postal_code, normalize_postal_code, postal_county
 from routils.roman import century, from_roman, to_roman
 from routils.slugs import slugify
 from routils.vat import split_gross, vat_amount, vat_rate
@@ -145,6 +147,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_phone.add_argument("value", nargs="+")
     p_plate = sub.add_parser("plate", help="format a RO or MD vehicle plate")
     p_plate.add_argument("value", nargs="+")
+    p_postal = sub.add_parser("postal", help="normalize a postal code and name its county")
+    p_postal.add_argument("value", nargs="+")
     p_county = sub.add_parser("county", help="Romanian counties, plate codes and seats")
     p_county.add_argument("name", nargs="*")
     p_dist = sub.add_parser("district", help="Moldovan districts and their seats")
@@ -292,6 +296,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         if county_of_plate:
             where += ", " + (county_of_plate if county_of_plate == "București" else f"județul {county_of_plate}")
         print(f"{format_plate(plate)} ({where})")
+        return 0
+    if args.command == "postal":
+        postal = normalize_postal_code("".join(args.value))
+        if postal is None:
+            print("not a RO or MD postal code")
+            return 1
+        sector = bucharest_sector(postal)
+        area = postal_county(postal) if postal[0].isdigit() else "Moldova"
+        if sector:
+            area = f"București, Sectorul {sector}"
+        print(postal + (f" ({area})" if area else ""))
         return 0
     if args.command == "county":
         if not args.name:

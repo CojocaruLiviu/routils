@@ -371,3 +371,22 @@ def test_plate(capsys, argv, out):
 def test_plate_invalid(capsys):
     assert main(["plate", "12345"]) == 1
     assert capsys.readouterr().out.strip() == "not a valid plate"
+
+
+@pytest.mark.parametrize(
+    ("argv", "out"),
+    [
+        (["postal", "400", "001"], "400001 (Cluj)"),
+        (["postal", "030167"], "030167 (București, Sectorul 3)"),
+        (["postal", "md2001"], "MD-2001 (Moldova)"),
+        (["postal", "999999"], "999999"),
+    ],
+)
+def test_postal(capsys, argv, out):
+    assert main(argv) == 0
+    assert capsys.readouterr().out.strip() == out
+
+
+def test_postal_invalid(capsys):
+    assert main(["postal", "12"]) == 1
+    assert capsys.readouterr().out.strip() == "not a RO or MD postal code"
