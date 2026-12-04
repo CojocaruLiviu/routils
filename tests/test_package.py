@@ -4,7 +4,7 @@ import routils
 
 
 def test_version():
-    assert routils.__version__ == "0.5.0"
+    assert routils.__version__ == "0.6.0"
 
 
 def test_all_exports_exist_and_are_callable():
