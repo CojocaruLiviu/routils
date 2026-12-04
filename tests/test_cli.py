@@ -266,3 +266,25 @@ def test_cnp_age_wording(capsys, years, text):
     born = dt.date.today().replace(month=1, day=1).replace(year=dt.date.today().year - years)
     assert main(["cnp", make_cnp(born, "M")]) == 0
     assert capsys.readouterr().out.splitlines()[0].endswith(f"({text})")
+
+
+@pytest.mark.parametrize(
+    ("argv", "out"),
+    [
+        (["number", "1234"], "o mie două sute treizeci și patru"),
+        (["number", "22", "--gender", "f"], "douăzeci și două"),
+        (["number", "3,14"], "trei virgulă paisprezece"),
+        (["number", "-5"], "minus cinci"),
+        (["number", "o", "mie", "două", "sute"], "1200"),
+        (["number", "douazeci si una de mii"], "21000"),
+    ],
+)
+def test_number(capsys, argv, out):
+    assert main(argv) == 0
+    assert capsys.readouterr().out.strip() == out
+
+
+@pytest.mark.parametrize("argv", [["number", "cinci banane"], ["number", "1,2,3"]])
+def test_number_invalid(argv):
+    with pytest.raises(SystemExit):
+        main(argv)
