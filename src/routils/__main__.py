@@ -38,6 +38,8 @@ Commands:
   ``25.12.2026``) and show its weekday, holiday and working-day status.
 * ``time TEXT [--digits]`` -- read a time (``14:30``, ``zece fără un sfert``) and say it
   in Romanian words.
+* ``age BIRTH [--on DATE]`` -- age in full years, today or on a given day (a child's
+  age on the day of departure).
 * ``stay START END [--country RO|MD]`` -- describe a trip: period, ``5 zile / 4 nopți``
   and the public holidays that fall inside it.
 * ``deadline START (--days N | --months N) [--procedural] [--country RO|MD]`` --
@@ -60,6 +62,7 @@ from routils.cui import is_valid_cui
 from routils.cyrillic import cyrillic_to_latin
 from routils.dates import (
     WEEKDAYS,
+    age,
     format_date,
     format_date_range,
     parse_date,
@@ -189,6 +192,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_time = sub.add_parser("time", help="read a time and say it in Romanian")
     p_time.add_argument("text", nargs="+")
     p_time.add_argument("--digits", action="store_true", help="keep the numbers in digits")
+    p_age = sub.add_parser("age", help="age in full years, today or on a given day")
+    p_age.add_argument("birth")
+    p_age.add_argument("--on", help="the day to compute the age on (default today)")
     p_stay = sub.add_parser("stay", help="describe a trip: period, days/nights and holidays inside it")
     p_stay.add_argument("start")
     p_stay.add_argument("end")
@@ -215,10 +221,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("invalid CNP")
             return 1
         born = cnp_birth_date(args.value.replace(" ", ""))
-        age = count_noun(cnp_age(args.value) or 0, "an", "ani", digits=True)
+        age_text = count_noun(cnp_age(args.value) or 0, "an", "ani", digits=True)
         sex = {"M": "masculin", "F": "feminin"}.get(cnp_sex(args.value) or "", "necunoscut")
         facts = [
-            ("născut", f"{format_date(born)} ({age})" if born else "necunoscut (rezident/străin)"),
+            ("născut", f"{format_date(born)} ({age_text})" if born else "necunoscut (rezident/străin)"),
             ("sex", sex),
             ("județ", cnp_county(args.value)),
         ]
@@ -409,6 +415,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         if moment is None:
             parser.error("times must look like 14:30, ora 9 or zece fără un sfert")
         print(f"{moment:%H:%M}  {time_to_words(moment, words=not args.digits)}")
+        return 0
+    if args.command == "age":
+        birth = parse_date(args.birth)
+        on = parse_relative_date(args.on) if args.on else _today()
+        if birth is None or on is None:
+            parser.error("dates must look like 1.12.2026, 2026-12-01 or 1 decembrie 2026")
+        try:
+            years = age(birth, on)
+        except ValueError as error:
+            parser.error(str(error))
+        print(f"{count_noun(years, 'an', 'ani', digits=True)} la {format_date(on)}")
         return 0
     if args.command == "stay":
         first, last = parse_relative_date(args.start), parse_relative_date(args.end)
