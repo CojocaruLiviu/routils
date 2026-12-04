@@ -958,8 +958,9 @@ With ``digits=True`` the count is written in digits instead of words.
 
 Postal codes of Romania and Moldova.
 
-* Romania: 6 digits (``400001``, Cluj-Napoca). Codes starting with ``0`` belong
-  to București (``01``-``06``, by sector) and Ilfov (``07``-``08``).
+* Romania: 6 digits (``400001``, Cluj-Napoca). The first two digits give the
+  county (:func:`postal_county`): ``01``-``06`` are the sectors of București,
+  ``07`` is Ilfov and ``08`` Giurgiu.
 * Moldova: ``MD-`` followed by 4 digits, the first one between 2 and 7
   (``MD-2001``, Chișinău). The ``MD`` prefix is optional on input.
 
@@ -979,6 +980,15 @@ Return True if ``value`` is a RO or MD postal code (optionally of ``country``).
 Return ``"400001"`` or ``"MD-2001"``; None if invalid.
 
 A bare 4-digit code is treated as Moldovan. Pass ``country`` to require one country.
+
+### `postal_county(value: str) -> str | None`
+
+Return the Romanian county of a postal code, from its first two digits.
+
+>>> postal_county("400001")
+'Cluj'
+>>> postal_county("030167")
+'București'
 
 ## routils.roman
 

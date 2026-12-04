@@ -18,7 +18,7 @@ Small, dependency-free Python utilities for Romanian and Moldovan data.
 - [x] Counting nouns: `routils.plural.count_noun` (`două ore`, `20 de zile`)
 - [x] Money (RON, MDL, EUR, USD, UAH, GBP, CHF): `routils.money.amount_to_words`, `format_amount` (`1.234,56`), `parse_amount`, `amount_in_full` (`100,00 RON (o sută de lei)`), `split_amount` (installments that add up to the ban)
 - [x] Phone numbers (MD/RO): `routils.phone.normalize_phone` (E.164), `format_phone` (international or `national=True`: `069 123 456`, `021 315 1234`), `is_mobile`
-- [x] Postal codes (RO/MD): `routils.postal.normalize_postal_code`, `is_valid_postal_code`, `bucharest_sector`
+- [x] Postal codes (RO/MD): `routils.postal.normalize_postal_code`, `is_valid_postal_code`, `bucharest_sector`, `postal_county` (`400001` -> Cluj)
 - [x] Moldovan districts: `routils.districts.DISTRICTS`, `find_district`, `district_seat` (`Dubăsari` -> `Cocieri`)
 - [x] Vehicle plates (RO/MD): `routils.plates.is_valid_plate`, `format_plate`, `plate_county`
 - [x] Dates and times in Romanian: `routils.dates.format_date`, `format_date_range` (`1–5 decembrie 2026`), `parse_date`, `parse_relative_date` (`mâine`, `peste 3 zile`, `vinerea viitoare`), `add_months`, `month_name`, `time_to_words` (`ora două fix`); `întâi decembrie 2026` with `first_as_word=True`
