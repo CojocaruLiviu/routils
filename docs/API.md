@@ -1120,6 +1120,19 @@ Return the VAT due on a net amount.
 >>> vat_amount("100", 21)
 Decimal('21.00')
 
+### `vat_breakdown(lines: collections.abc.Iterable[tuple[int | str | decimal.Decimal, int | str | decimal.Decimal]], per_line: bool = False) -> list[tuple[decimal.Decimal, decimal.Decimal, decimal.Decimal]]`
+
+Group invoice lines ``(net, rate)`` by rate into ``(rate, net, vat)`` rows, highest rate first.
+
+By default the VAT of each rate is computed once on the summed net amount;
+with ``per_line=True`` it is computed on every line and then added, which is
+what some invoicing programs do (the totals can differ by a ban or two).
+
+>>> vat_breakdown([("10.01", 21), ("10.01", 21), ("50", 11)])
+[(Decimal('21'), Decimal('20.02'), Decimal('4.20')), (Decimal('11'), Decimal('50.00'), Decimal('5.50'))]
+>>> vat_breakdown([("0.07", 21)] * 3), vat_breakdown([("0.07", 21)] * 3, per_line=True)
+([(Decimal('21'), Decimal('0.21'), Decimal('0.04'))], [(Decimal('21'), Decimal('0.21'), Decimal('0.03'))])
+
 ### `vat_rate(country: str, kind: str = 'standard') -> decimal.Decimal`
 
 Return the VAT percent for ``country`` (``"RO"``/``"MD"``) and ``kind``.

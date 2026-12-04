@@ -8,6 +8,7 @@ since 1 August 2025 (Romania) as a convenience.
 A Romanian VAT code is the company's CUI prefixed with ``RO`` (``RO14399840``).
 """
 
+from collections.abc import Iterable
 from decimal import ROUND_HALF_UP, Decimal
 
 from routils.cui import is_valid_cui, normalize_cui
@@ -85,3 +86,30 @@ def format_vat_code(value: str) -> str:
     if not is_valid_cui(value):
         raise ValueError(f"invalid CUI: {value!r}")
     return "RO" + normalize_cui(value)
+
+
+def vat_breakdown(
+    lines: Iterable[tuple[Number, Number]], per_line: bool = False
+) -> list[tuple[Decimal, Decimal, Decimal]]:
+    """Group invoice lines ``(net, rate)`` by rate into ``(rate, net, vat)`` rows, highest rate first.
+
+    By default the VAT of each rate is computed once on the summed net amount;
+    with ``per_line=True`` it is computed on every line and then added, which is
+    what some invoicing programs do (the totals can differ by a ban or two).
+
+    >>> vat_breakdown([("10.01", 21), ("10.01", 21), ("50", 11)])
+    [(Decimal('21'), Decimal('20.02'), Decimal('4.20')), (Decimal('11'), Decimal('50.00'), Decimal('5.50'))]
+    >>> vat_breakdown([("0.07", 21)] * 3), vat_breakdown([("0.07", 21)] * 3, per_line=True)
+    ([(Decimal('21'), Decimal('0.21'), Decimal('0.04'))], [(Decimal('21'), Decimal('0.21'), Decimal('0.03'))])
+    """
+    nets: dict[Decimal, Decimal] = {}
+    vats: dict[Decimal, Decimal] = {}
+    for net, rate in lines:
+        key = _dec(rate)  # 21 and Decimal("21.0") are equal, so they share a row
+        nets[key] = nets.get(key, Decimal(0)) + _round(_dec(net))
+        if per_line:
+            vats[key] = vats.get(key, Decimal(0)) + vat_amount(net, rate)
+    return [
+        (rate, nets[rate], vats[rate] if per_line else vat_amount(nets[rate], rate))
+        for rate in sorted(nets, reverse=True)
+    ]

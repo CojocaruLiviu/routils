@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import pytest
 
-from routils.vat import VAT_RATES, add_vat, format_vat_code, split_gross, vat_amount, vat_rate
+from routils.vat import VAT_RATES, add_vat, format_vat_code, split_gross, vat_amount, vat_breakdown, vat_rate
 
 
 def test_rates():
@@ -61,3 +61,24 @@ def test_vat_code():
     assert format_vat_code("ro 1439 9840") == "RO14399840"
     with pytest.raises(ValueError):
         format_vat_code("14399841")
+
+
+def test_vat_breakdown_groups_and_sorts():
+    rows = vat_breakdown([("100", 11), ("200", "21"), ("50", Decimal("21.0")), ("10", 0), ("1.005", 11)])
+    assert rows == [
+        (Decimal("21"), Decimal("250.00"), Decimal("52.50")),
+        (Decimal("11"), Decimal("101.01"), Decimal("11.11")),
+        (Decimal("0"), Decimal("10.00"), Decimal("0.00")),
+    ]
+
+
+def test_vat_breakdown_per_line_differs_by_rounding():
+    lines = [("0.07", 20)] * 10
+    assert vat_breakdown(lines) == [(Decimal("20"), Decimal("0.70"), Decimal("0.14"))]
+    assert vat_breakdown(lines, per_line=True) == [(Decimal("20"), Decimal("0.70"), Decimal("0.10"))]
+
+
+def test_vat_breakdown_empty_and_types():
+    assert vat_breakdown([]) == []
+    with pytest.raises(TypeError):
+        vat_breakdown([(1.5, 21)])
