@@ -2,7 +2,15 @@ import datetime as dt
 
 import pytest
 
-from routils.dates import format_date, format_date_range, month_name, parse_date, parse_relative_date, time_to_words
+from routils.dates import (
+    format_date,
+    format_date_range,
+    month_name,
+    parse_date,
+    parse_relative_date,
+    parse_time,
+    time_to_words,
+)
 
 
 def test_month_name():
@@ -172,3 +180,40 @@ def test_parse_relative_date_default_today_and_invalid():
     assert parse_relative_date("azi") == dt.date.today()
     assert parse_relative_date("peste multe zile", FRIDAY) is None
     assert parse_relative_date(None) is None
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("14:30", dt.time(14, 30)),
+        ("9.05", dt.time(9, 5)),
+        ("ora 9", dt.time(9, 0)),
+        ("La ora 18:00", dt.time(18, 0)),
+        ("8h15", dt.time(8, 15)),
+        ("ora două fix", dt.time(2, 0)),
+        ("ora unu fix", dt.time(1, 0)),
+        ("nouă și jumătate", dt.time(9, 30)),
+        ("ora 9 și un sfert", dt.time(9, 15)),
+        ("zece fără un sfert", dt.time(9, 45)),
+        ("ora douăsprezece fără zece", dt.time(11, 50)),
+        ("unu fără cinci", dt.time(0, 55)),
+        ("ora 9 și 5 minute", dt.time(9, 5)),
+        ("ora douăzeci și unu și un minut", dt.time(21, 1)),
+        ("ora douăzeci și trei și cincizeci și nouă de minute", dt.time(23, 59)),
+    ],
+)
+def test_parse_time(text, expected):
+    assert parse_time(text) == expected
+
+
+@pytest.mark.parametrize("text", ["", "24:00", "12:60", "mâine", "zero fără zece", "ora ceva", "nouă și ceva", None])
+def test_parse_time_invalid(text):
+    assert parse_time(text) is None
+
+
+def test_parse_time_round_trip():
+    for hour in range(24):
+        for minute in (0, 1, 5, 20, 21, 30, 59):
+            value = dt.time(hour, minute)
+            assert parse_time(time_to_words(value)) == value
+            assert parse_time(time_to_words(value, words=False)) == value
