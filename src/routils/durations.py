@@ -5,7 +5,9 @@ minutes and seconds; zero parts are left out.
 """
 
 import datetime as _dt
+import re
 
+from routils.diacritics import strip_diacritics
 from routils.plural import count_noun
 
 # (seconds, singular, plural, gender)
@@ -56,3 +58,52 @@ def format_duration(value: int | _dt.timedelta, words: bool = False, max_units: 
     if not parts:
         return "zero secunde" if words else "0 secunde"
     return _join(parts)
+
+
+_UNIT_WORDS = {
+    "zi": 86400, "zile": 86400, "z": 86400, "d": 86400,
+    "ora": 3600, "ore": 3600, "h": 3600, "hr": 3600,
+    "minut": 60, "minute": 60, "min": 60, "m": 60,
+    "secunda": 1, "secunde": 1, "sec": 1, "s": 1,
+}
+_PART = re.compile(r"(\d+|(?<![a-z])(?:o|un|una)(?=\s))\s*(?:de\s+)?([a-z]+)\.?")
+_FILLER = re.compile(r"[\s,]+|\bsi\b")
+_CLOCK = re.compile(r"(\d+):([0-5]\d)(?::([0-5]\d))?")
+
+
+def parse_duration(text: str) -> int | None:
+    """Read a duration back into seconds; None if the text is not a duration.
+
+    Accepts what :func:`format_duration` writes (``2 ore și 5 minute``,
+    ``o zi``), short forms (``1h30m``, ``90 min``, ``2 h 15 min``) and clock
+    style ``H:MM`` or ``H:MM:SS``. Diacritics are optional.
+
+    >>> parse_duration("2 ore și 5 minute")
+    7500
+    >>> parse_duration("1h30m")
+    5400
+    >>> parse_duration("o zi, 3 ore")
+    97200
+    >>> parse_duration("1:05:30")
+    3930
+    """
+    if not isinstance(text, str):
+        return None
+    s = strip_diacritics(text).lower().strip()
+    clock = _CLOCK.fullmatch(s)
+    if clock:
+        hours, minutes, seconds = clock.groups()
+        return int(hours) * 3600 + int(minutes) * 60 + int(seconds or 0)
+    total, pos, found = 0, 0, False
+    for match in _PART.finditer(s):
+        if _FILLER.sub("", s[pos : match.start()]):
+            return None
+        count, unit = match.groups()
+        size = _UNIT_WORDS.get(unit)
+        if size is None:
+            return None
+        total += (1 if count in ("o", "un", "una") else int(count)) * size
+        pos, found = match.end(), True
+    if not found or _FILLER.sub("", s[pos:]):
+        return None
+    return total

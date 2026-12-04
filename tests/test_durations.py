@@ -2,7 +2,7 @@ import datetime as dt
 
 import pytest
 
-from routils.durations import format_duration
+from routils.durations import format_duration, parse_duration
 
 
 @pytest.mark.parametrize(
@@ -54,3 +54,36 @@ def test_value_errors():
         format_duration(dt.timedelta(seconds=-5))
     with pytest.raises(ValueError):
         format_duration(60, max_units=0)
+
+
+@pytest.mark.parametrize(
+    ("text", "seconds"),
+    [
+        ("2 ore și 5 minute", 7500),
+        ("2 ore si 5 minute", 7500),
+        ("o zi, 3 ore, 20 de minute și 5 secunde", 86400 + 3 * 3600 + 20 * 60 + 5),
+        ("un minut", 60),
+        ("O oră", 3600),
+        ("59 de secunde", 59),
+        ("1h30m", 5400),
+        ("1h 30min", 5400),
+        ("90 min", 5400),
+        ("2 h 15 min.", 8100),
+        ("3d", 3 * 86400),
+        ("1:30", 5400),
+        ("0:00:45", 45),
+        ("26:00", 26 * 3600),
+    ],
+)
+def test_parse_duration(text, seconds):
+    assert parse_duration(text) == seconds
+
+
+@pytest.mark.parametrize("text", ["", "ore", "2 ani", "2 ore xyz", "abc 2 ore", "1:60", "foo", None, 3600])
+def test_parse_duration_invalid(text):
+    assert parse_duration(text) is None
+
+
+@pytest.mark.parametrize("seconds", [1, 59, 61, 3600, 7500, 90061, 2 * 86400 + 5])
+def test_parse_duration_round_trip(seconds):
+    assert parse_duration(format_duration(seconds)) == seconds
