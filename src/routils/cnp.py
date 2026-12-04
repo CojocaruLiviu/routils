@@ -11,6 +11,7 @@ Layout: S YY MM DD JJ NNN C
 import datetime as _dt
 
 from routils.counties import county_by_cnp_code
+from routils.dates import age
 
 _WEIGHTS = "279146358279"
 _CENTURY = {"1": 1900, "2": 1900, "3": 1800, "4": 1800, "5": 2000, "6": 2000}
@@ -92,8 +93,8 @@ def cnp_sex(value: str) -> str | None:
 def cnp_age(value: str, on: _dt.date | None = None) -> int | None:
     """Return the age in full years of the CNP holder on ``on`` (default today).
 
-    None for an invalid CNP or one whose century is not encoded. Someone born
-    on 29 February turns a year older on 1 March in non-leap years.
+    None for an invalid CNP, one whose century is not encoded, or a day before
+    the birth. Uses :func:`routils.dates.age`.
 
     >>> import datetime
     >>> cnp_age("1800101221144", on=datetime.date(2026, 12, 4))
@@ -104,8 +105,9 @@ def cnp_age(value: str, on: _dt.date | None = None) -> int | None:
     born = cnp_birth_date(value.replace(" ", ""))
     if born is None:
         return None
-    today = on or _dt.date.today()
-    return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+    if on is not None and on < born:
+        return None
+    return age(born, on)
 
 
 def make_cnp(born: _dt.date, sex: str, county: int = 40, serial: int = 1) -> str:

@@ -267,3 +267,20 @@ def parse_time(value: str) -> _dt.time | None:
     if not (0 <= hour <= 23 and 0 <= minute <= 59):
         return None
     return _dt.time(hour, minute)
+
+
+def age(born: _dt.date, on: _dt.date | None = None) -> int:
+    """Return the age in full years on ``on`` (default today), e.g. a child's age on the day of departure.
+
+    Someone born on 29 February turns a year older on 1 March in non-leap years.
+
+    >>> import datetime as dt
+    >>> age(dt.date(2016, 12, 10), on=dt.date(2026, 12, 4))
+    9
+    >>> age(dt.date(2016, 12, 4), on=dt.date(2026, 12, 4))
+    10
+    """
+    today = on or _dt.date.today()
+    if today < born:
+        raise ValueError("on must not be before the birth date")
+    return today.year - born.year - ((today.month, today.day) < (born.month, born.day))

@@ -107,3 +107,7 @@ def test_make_cnp_errors(kwargs):
 
 def test_make_cnp_county_70():
     assert cnp_county(make_cnp(dt.date(1990, 1, 1), "M", county=70)) == "fără județ"
+
+
+def test_cnp_age_before_birth():
+    assert cnp_age("2960229460013", on=dt.date(1990, 1, 1)) is None
