@@ -253,6 +253,23 @@ Counts are written in digits by default, in words with ``words=True``.
 >>> format_duration(90061, max_units=2)
 '1 zi și 1 oră'
 
+### `parse_duration(text: str) -> int | None`
+
+Read a duration back into seconds; None if the text is not a duration.
+
+Accepts what :func:`format_duration` writes (``2 ore și 5 minute``,
+``o zi``), short forms (``1h30m``, ``90 min``, ``2 h 15 min``) and clock
+style ``H:MM`` or ``H:MM:SS``. Diacritics are optional.
+
+>>> parse_duration("2 ore și 5 minute")
+7500
+>>> parse_duration("1h30m")
+5400
+>>> parse_duration("o zi, 3 ore")
+97200
+>>> parse_duration("1:05:30")
+3930
+
 ## routils.holidays
 
 Public holidays in Romania and Moldova, including Orthodox Easter.
