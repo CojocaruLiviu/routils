@@ -43,3 +43,13 @@ def test_new_exports_0_6():
     assert routils.legal_deadline(dt.date(2026, 12, 4), days=15) == dt.date(2026, 12, 21)
     assert routils.parse_relative_date("mâine", dt.date(2026, 12, 4)) == dt.date(2026, 12, 5)
     assert routils.cnp_sex("1800101221144") == "M"
+
+
+def test_new_exports_0_7():
+    import datetime as dt
+
+    assert routils.words_to_number("o mie două sute") == 1200
+    assert routils.fraction_to_words(3, 4) == "trei pătrimi"
+    assert routils.county_seat("CS") == "Reșița"
+    assert routils.format_stay(dt.date(2026, 12, 1), dt.date(2026, 12, 5)) == "5 zile / 4 nopți"
+    assert routils.working_days_in_month(2026, 12) == 21
