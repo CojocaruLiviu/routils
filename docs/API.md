@@ -1081,3 +1081,12 @@ Count the working days from ``start`` to ``end``, both included.
 21
 >>> working_days_between(datetime.date(2026, 12, 1), datetime.date(2026, 12, 31), "MD")
 22
+
+### `working_days_in_month(year: int, month: int, country: str = 'RO') -> int`
+
+Count the working days of a month, as used for payroll and timesheets.
+
+>>> working_days_in_month(2026, 12)   # 1 and 25 December are off
+21
+>>> working_days_in_month(2026, 12, "MD")
+22

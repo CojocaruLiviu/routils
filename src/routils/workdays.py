@@ -73,3 +73,18 @@ def working_days_between(start: _dt.date, end: _dt.date, country: str = "RO") ->
         count += is_working_day(current, country)
         current += _DAY
     return count
+
+
+def working_days_in_month(year: int, month: int, country: str = "RO") -> int:
+    """Count the working days of a month, as used for payroll and timesheets.
+
+    >>> working_days_in_month(2026, 12)   # 1 and 25 December are off
+    21
+    >>> working_days_in_month(2026, 12, "MD")
+    22
+    """
+    if not 1 <= month <= 12:
+        raise ValueError("month must be between 1 and 12")
+    first = _dt.date(year, month, 1)
+    last = _dt.date(year + month // 12, month % 12 + 1, 1) - _DAY
+    return working_days_between(first, last, country)
