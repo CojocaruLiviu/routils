@@ -736,6 +736,28 @@ Particles are skipped.
 >>> initials("Maria de la Vrancea")
 'M.V.'
 
+### `official_name(first: str, last: str) -> str`
+
+Write a name the way Romanian and Moldovan registries do: surname in capitals first.
+
+>>> official_name("ion", "popescu-ionescu")
+'POPESCU-IONESCU Ion'
+>>> official_name("Ana Maria", "ţurcanu")
+'ȚURCANU Ana Maria'
+
+### `split_official_name(value: str) -> tuple[str, str] | None`
+
+Split ``POPESCU Ion`` (surname in capitals) into ``(first, last)``, nicely capitalized.
+
+The surname is the run of all-capital words; it may come first or last.
+Returns None when the capitals do not mark a surname (all words capitalized
+the same way, or capitals in the middle).
+
+>>> split_official_name("POPESCU-IONESCU Ion")
+('Ion', 'Popescu-Ionescu')
+>>> split_official_name("Ana Maria ȚURCANU")
+('Ana Maria', 'Țurcanu')
+
 ## routils.numbers
 
 Romanian numbers in words, as written on invoices, contracts and cheques.
