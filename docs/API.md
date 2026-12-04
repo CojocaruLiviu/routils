@@ -689,6 +689,18 @@ thousands separator (``1.500`` is one thousand five hundred).
 >>> parse_amount("1.234,56 lei")
 Decimal('1234.56')
 
+### `split_amount(total: int | str | decimal.Decimal, parts: int, last_takes_rest: bool = False) -> list[decimal.Decimal]`
+
+Split ``total`` into ``parts`` payments that differ by at most one ban and add up exactly.
+
+Useful for installments (rate) and for sharing a bill. The extra bani go
+to the first payments, or all to the last one with ``last_takes_rest=True``.
+
+>>> split_amount("100", 3)
+[Decimal('33.34'), Decimal('33.33'), Decimal('33.33')]
+>>> split_amount("100", 3, last_takes_rest=True)
+[Decimal('33.33'), Decimal('33.33'), Decimal('33.34')]
+
 ## routils.names
 
 Person names: ``ION POPESCU-IONESCU`` -> ``Ion Popescu-Ionescu``.

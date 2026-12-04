@@ -10,7 +10,9 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from routils.plural import count_noun
 
-__all__ = ["CURRENCIES", "amount_in_full", "amount_to_words", "count_noun", "format_amount", "parse_amount"]
+__all__ = [
+    "CURRENCIES", "amount_in_full", "amount_to_words", "count_noun", "format_amount", "parse_amount", "split_amount",
+]
 
 # currency -> ((singular, plural, gender) for units, (singular, plural, gender) for cents)
 CURRENCIES = {
@@ -127,3 +129,30 @@ def amount_in_full(amount: int | str | Decimal, currency: str = "RON", capitaliz
     if capitalize:
         words = words[0].upper() + words[1:]
     return f"{format_amount(amount, currency)} ({words})"
+
+
+def split_amount(total: int | str | Decimal, parts: int, last_takes_rest: bool = False) -> list[Decimal]:
+    """Split ``total`` into ``parts`` payments that differ by at most one ban and add up exactly.
+
+    Useful for installments (rate) and for sharing a bill. The extra bani go
+    to the first payments, or all to the last one with ``last_takes_rest=True``.
+
+    >>> split_amount("100", 3)
+    [Decimal('33.34'), Decimal('33.33'), Decimal('33.33')]
+    >>> split_amount("100", 3, last_takes_rest=True)
+    [Decimal('33.33'), Decimal('33.33'), Decimal('33.34')]
+    """
+    if isinstance(parts, bool) or not isinstance(parts, int):
+        raise TypeError("parts must be an int")
+    if parts < 1:
+        raise ValueError("parts must be at least 1")
+    if isinstance(total, bool) or not isinstance(total, (int, str, Decimal)):
+        raise TypeError("expected an int, str or Decimal")
+    cents = int(Decimal(total).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) * 100)
+    sign = -1 if cents < 0 else 1
+    share, extra = divmod(abs(cents), parts)
+    if last_takes_rest:
+        amounts = [share] * (parts - 1) + [share + extra]
+    else:
+        amounts = [share + 1] * extra + [share] * (parts - extra)
+    return [Decimal(sign * amount).scaleb(-2) for amount in amounts]
