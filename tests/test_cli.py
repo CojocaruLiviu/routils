@@ -485,3 +485,17 @@ def test_age(capsys, monkeypatch, argv, out):
 def test_age_invalid(argv):
     with pytest.raises(SystemExit):
         main(argv)
+
+
+@pytest.mark.parametrize(
+    ("amount", "out"),
+    [
+        ("1.234,56", "o mie două sute treizeci și patru de lei și cincizeci și șase de bani"),
+        ("1 500 lei", "o mie cinci sute de lei"),
+        ("0,05", "cinci bani"),
+        ("-3", "minus trei lei"),
+    ],
+)
+def test_words_romanian_format(capsys, amount, out):
+    assert main(["words", amount]) == 0
+    assert capsys.readouterr().out.strip() == out

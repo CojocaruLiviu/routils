@@ -232,10 +232,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"{key + ':':<8}{info}")
         return 0
     if args.command == "words":
-        try:
-            print(amount_to_words(args.amount, args.currency))
-        except (ArithmeticError, ValueError):
+        spelled = parse_amount(args.amount)  # same input rules as vat and split: 1.234,56 or 1 500 lei
+        if spelled is None:
             parser.error(f"invalid amount: {args.amount!r}")
+        print(amount_to_words(spelled, args.currency))
         return 0
     if args.command == "split":
         total = parse_amount(args.total)
