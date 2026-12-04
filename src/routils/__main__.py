@@ -50,6 +50,7 @@ from routils.numbers import GENDERS
 from routils.ordinals import ordinal
 from routils.phone import normalize_phone
 from routils.plates import is_valid_plate
+from routils.plural import count_noun
 from routils.postal import is_valid_postal_code
 from routils.slugs import slugify
 from routils.vat import split_gross, vat_amount, vat_rate
@@ -149,9 +150,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("invalid CNP")
             return 1
         born = cnp_birth_date(args.value.replace(" ", ""))
+        age = count_noun(cnp_age(args.value) or 0, "an", "ani", digits=True)
         sex = {"M": "masculin", "F": "feminin"}.get(cnp_sex(args.value) or "", "necunoscut")
         facts = [
-            ("născut", f"{format_date(born)} ({cnp_age(args.value)} ani)" if born else "necunoscut (rezident/străin)"),
+            ("născut", f"{format_date(born)} ({age})" if born else "necunoscut (rezident/străin)"),
             ("sex", sex),
             ("județ", cnp_county(args.value)),
         ]
