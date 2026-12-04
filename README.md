@@ -64,6 +64,13 @@ python -m routils date vinerea viitoare       # -> the next Friday, with its wor
 python -m routils deadline 4.12.2026 --days 15 # -> luni, 21 decembrie 2026
 python -m routils duration 1h30m              # -> 1 oră și 30 de minute (5400 s)
 python -m routils words 20 --currency GBP     # -> douăzeci de lire sterline
+python -m routils number o mie două sute      # -> 1200 (and 1234 -> o mie două sute treizeci și patru)
+python -m routils roman 1859 --century        # -> secolul al XIX-lea
+python -m routils county cs                   # -> județul Caraș-Severin (CS), reședință: Reșița
+python -m routils workdays 12.2026            # -> 21
+python -m routils phone 069 123 456           # -> +37369123456  +373 69 123 456  069 123 456  (MD, mobil)
+python -m routils plate cj12abc               # -> CJ 12 ABC (RO, județul Cluj)
+python -m routils postal 030167               # -> 030167 (București, Sectorul 3)
 ```
 
 ## Development
