@@ -288,3 +288,23 @@ def test_number(capsys, argv, out):
 def test_number_invalid(argv):
     with pytest.raises(SystemExit):
         main(argv)
+
+
+@pytest.mark.parametrize(
+    ("argv", "out"),
+    [
+        (["roman", "1859"], "MDCCCLIX"),
+        (["roman", "xix"], "19"),
+        (["roman", "1859", "--century"], "secolul al XIX-lea"),
+        (["roman", "2026", "--century"], "secolul al XXI-lea"),
+    ],
+)
+def test_roman(capsys, argv, out):
+    assert main(argv) == 0
+    assert capsys.readouterr().out.strip() == out
+
+
+@pytest.mark.parametrize("argv", [["roman", "IIII"], ["roman", "4000"], ["roman", "0", "--century"]])
+def test_roman_invalid(argv):
+    with pytest.raises(SystemExit):
+        main(argv)

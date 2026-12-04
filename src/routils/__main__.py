@@ -13,6 +13,8 @@ Commands:
   included; dates as ``1.12.2026``, ``2026-12-01`` or ``1 decembrie 2026``.
 * ``number VALUE [--gender m|f|n]`` -- digits to Romanian words (decimals too) or
   words back to digits: ``1234`` <-> ``o mie două sute treizeci și patru``.
+* ``roman VALUE [--century]`` -- ``1859`` -> ``MDCCCLIX``, ``xix`` -> ``19``; with
+  ``--century`` the century of a year (``secolul al XIX-lea``).
 * ``ordinal N [--gender m|f|n] [--digits]`` -- ``al doilea``, ``a doua``.
 * ``vat AMOUNT [--country RO|MD] [--reduced | --rate PERCENT] [--gross]`` --
   net, VAT and total for a net amount (or split a gross amount with ``--gross``).
@@ -54,6 +56,7 @@ from routils.phone import normalize_phone
 from routils.plates import is_valid_plate
 from routils.plural import count_noun
 from routils.postal import is_valid_postal_code
+from routils.roman import century, from_roman, to_roman
 from routils.slugs import slugify
 from routils.vat import split_gross, vat_amount, vat_rate
 from routils.workdays import is_working_day, working_days_between
@@ -107,6 +110,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_num = sub.add_parser("number", help="number to Romanian words, or words to number")
     p_num.add_argument("value", nargs="+")
     p_num.add_argument("--gender", default="m", choices=GENDERS)
+    p_rom = sub.add_parser("roman", help="Roman numerals both ways, or the century of a year")
+    p_rom.add_argument("value")
+    p_rom.add_argument("--century", action="store_true", help="print the century of the year VALUE")
     p_ord = sub.add_parser("ordinal", help="Romanian ordinal number")
     p_ord.add_argument("n", type=int)
     p_ord.add_argument("--gender", default="m", choices=GENDERS)
@@ -198,6 +204,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         try:
             print(decimal_to_words(text, args.gender))
+        except ValueError as error:
+            parser.error(str(error))
+        return 0
+    if args.command == "roman":
+        if not args.value.isdigit():
+            arabic = from_roman(args.value)
+            if arabic is None:
+                parser.error(f"not a Roman numeral: {args.value!r}")
+            print(arabic)
+            return 0
+        try:
+            print(century(int(args.value)) if args.century else to_roman(int(args.value)))
         except ValueError as error:
             parser.error(str(error))
         return 0
