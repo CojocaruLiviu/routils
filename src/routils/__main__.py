@@ -11,6 +11,7 @@ Commands:
 * ``holidays YEAR [--country RO|MD]`` -- list the public holidays of a year.
 * ``workdays START END [--country RO|MD]`` -- count working days, both ends
   included; dates as ``1.12.2026``, ``2026-12-01`` or ``1 decembrie 2026``.
+  ``workdays 12.2026`` (or ``2026-12``) counts a whole month.
 * ``number VALUE [--gender m|f|n]`` -- digits to Romanian words (decimals too) or
   words back to digits: ``1234`` <-> ``o mie două sute treizeci și patru``.
 * ``roman VALUE [--century]`` -- ``1859`` -> ``MDCCCLIX``, ``xix`` -> ``19``; with
@@ -35,6 +36,7 @@ Commands:
 
 import argparse
 import io
+import re
 import sys
 from collections.abc import Callable, Sequence
 from decimal import Decimal
@@ -62,7 +64,9 @@ from routils.postal import is_valid_postal_code
 from routils.roman import century, from_roman, to_roman
 from routils.slugs import slugify
 from routils.vat import split_gross, vat_amount, vat_rate
-from routils.workdays import is_working_day, working_days_between
+from routils.workdays import is_working_day, working_days_between, working_days_in_month
+
+_MONTH_RE = re.compile(r"(?P<y1>\d{4})-(?P<m1>\d{1,2})|(?P<m2>\d{1,2})[./](?P<y2>\d{4})")
 
 CHECKS: list[tuple[str, Callable[[str], bool]]] = [
     ("CNP", is_valid_cnp),
@@ -108,7 +112,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_hol.add_argument("--country", default="RO", type=str.upper, choices=COUNTRIES)
     p_work = sub.add_parser("workdays", help="count working days between two dates (both included)")
     p_work.add_argument("start")
-    p_work.add_argument("end")
+    p_work.add_argument("end", nargs="?", help="omit it and give START as a month (12.2026 or 2026-12)")
     p_work.add_argument("--country", default="RO", type=str.upper, choices=COUNTRIES)
     p_num = sub.add_parser("number", help="number to Romanian words, or words to number")
     p_num.add_argument("value", nargs="+")
@@ -191,6 +195,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"{day.isoformat()}  {WEEKDAYS[day.weekday()]:<9} {name}")
         return 0
     if args.command == "workdays":
+        if args.end is None:
+            month = _MONTH_RE.fullmatch(args.start.strip())
+            if month is None:
+                parser.error("give two dates, or one month as 12.2026 or 2026-12")
+            year, month_no = int(month["y1"] or month["y2"]), int(month["m1"] or month["m2"])
+            try:
+                print(working_days_in_month(year, month_no, args.country))
+            except ValueError as error:
+                parser.error(str(error))
+            return 0
         start, end = parse_date(args.start), parse_date(args.end)
         if start is None or end is None:
             parser.error("dates must look like 1.12.2026, 2026-12-01 or 1 decembrie 2026")
