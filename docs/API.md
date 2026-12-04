@@ -516,6 +516,23 @@ Counts whose last two digits are 00 or 20..99 take the preposition ``de``
 before the noun (``douăzeci de lei``, ``o sută de lei``); 1..19 do not
 (``nouăsprezece lei``, ``o sută cinci lei``). :func:`needs_de` exposes that rule.
 
+### `decimal_to_words(value: int | str | decimal.Decimal, gender: str = 'm') -> str`
+
+Spell a decimal number the way it is read aloud: ``trei virgulă paisprezece``.
+
+The digits after the comma are read as one number, with each leading zero
+said as ``zero`` (``0,05`` is ``zero virgulă zero cinci``); trailing zeros
+are kept as written. In strings a lone ``,`` or ``.`` is the decimal mark
+(``3,141`` and ``3.141`` are both pi-ish); with both present the last one is
+(``1.234,5``).
+
+>>> decimal_to_words("3,14")
+'trei virgulă paisprezece'
+>>> decimal_to_words("0.05")
+'zero virgulă zero cinci'
+>>> decimal_to_words("2,5", gender="f")
+'două virgulă cinci'
+
 ### `needs_de(n: int) -> bool`
 
 Return True if a count of ``n`` takes ``de`` before the noun (``20 de lei``).
@@ -530,6 +547,17 @@ Spell the integer ``n`` in Romanian.
 'o mie două sute treizeci și patru'
 >>> number_to_words(22, gender="f")
 'douăzeci și două'
+
+### `percent_to_words(value: int | str | decimal.Decimal) -> str`
+
+Spell a percentage: ``douăzeci la sută``, ``doi virgulă cinci la sută``.
+
+A trailing ``%`` in a string is ignored.
+
+>>> percent_to_words("19%")
+'nouăsprezece la sută'
+>>> percent_to_words("2,5")
+'doi virgulă cinci la sută'
 
 ## routils.ordinals
 

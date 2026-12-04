@@ -11,6 +11,9 @@ before the noun (``douăzeci de lei``, ``o sută de lei``); 1..19 do not
 (``nouăsprezece lei``, ``o sută cinci lei``). :func:`needs_de` exposes that rule.
 """
 
+import re
+from decimal import Decimal
+
 _UNITS = ["zero", "unu", "doi", "trei", "patru", "cinci", "șase", "șapte", "opt", "nouă"]
 _TEENS = ["zece", "unsprezece", "doisprezece", "treisprezece", "paisprezece", "cincisprezece",
           "șaisprezece", "șaptesprezece", "optsprezece", "nouăsprezece"]
@@ -100,3 +103,59 @@ def number_to_words(n: int, gender: str = "m") -> str:
     if n:
         parts.append(_below_1000(n, gender))
     return " ".join(parts)
+
+
+def _parse_decimal(text: str) -> Decimal | None:
+    s = text.strip().replace(" ", "").replace("\u00a0", "")
+    if "," in s and "." in s:
+        thousands = "." if s.rfind(",") > s.rfind(".") else ","
+        s = s.replace(thousands, "")
+    s = s.replace(",", ".")
+    return Decimal(s) if re.fullmatch(r"-?\d+(?:\.\d+)?", s) else None
+
+
+def decimal_to_words(value: int | str | Decimal, gender: str = "m") -> str:
+    """Spell a decimal number the way it is read aloud: ``trei virgulă paisprezece``.
+
+    The digits after the comma are read as one number, with each leading zero
+    said as ``zero`` (``0,05`` is ``zero virgulă zero cinci``); trailing zeros
+    are kept as written. In strings a lone ``,`` or ``.`` is the decimal mark
+    (``3,141`` and ``3.141`` are both pi-ish); with both present the last one is
+    (``1.234,5``).
+
+    >>> decimal_to_words("3,14")
+    'trei virgulă paisprezece'
+    >>> decimal_to_words("0.05")
+    'zero virgulă zero cinci'
+    >>> decimal_to_words("2,5", gender="f")
+    'două virgulă cinci'
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, str, Decimal)):
+        raise TypeError("expected an int, str or Decimal")
+    number = _parse_decimal(value) if isinstance(value, str) else Decimal(value)
+    if number is None or not number.is_finite():
+        raise ValueError(f"not a number: {value!r}")
+    sign, text = ("minus ", f"{-number:f}") if number < 0 else ("", f"{number:f}")
+    whole, _, fraction = text.partition(".")
+    words = number_to_words(int(whole), gender)
+    if fraction:
+        digits = fraction.lstrip("0")
+        zeros = ["zero"] * (len(fraction) - len(digits))
+        rest = [number_to_words(int(digits))] if digits else []
+        words += " virgulă " + " ".join(zeros + rest)
+    return sign + words
+
+
+def percent_to_words(value: int | str | Decimal) -> str:
+    """Spell a percentage: ``douăzeci la sută``, ``doi virgulă cinci la sută``.
+
+    A trailing ``%`` in a string is ignored.
+
+    >>> percent_to_words("19%")
+    'nouăsprezece la sută'
+    >>> percent_to_words("2,5")
+    'doi virgulă cinci la sută'
+    """
+    if isinstance(value, str):
+        value = value.strip().removesuffix("%").strip()
+    return decimal_to_words(value) + " la sută"
