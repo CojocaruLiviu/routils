@@ -2,7 +2,7 @@ import datetime as dt
 
 import pytest
 
-from routils.holidays import holiday_name, holidays, is_holiday, orthodox_easter
+from routils.holidays import holiday_name, holidays, holidays_between, is_holiday, next_holiday, orthodox_easter
 
 
 @pytest.mark.parametrize(
@@ -89,3 +89,35 @@ def test_old_year():
 def test_year_type():
     with pytest.raises(TypeError):
         holidays("2026")  # type: ignore[arg-type]
+
+
+def test_holidays_between():
+    days = holidays_between(dt.date(2026, 4, 1), dt.date(2026, 6, 30))
+    assert [d for d, _ in days] == [
+        dt.date(2026, 4, 10), dt.date(2026, 4, 12), dt.date(2026, 4, 13), dt.date(2026, 5, 1),
+        dt.date(2026, 5, 31), dt.date(2026, 6, 1), dt.date(2026, 6, 1),  # Rusalii and Ziua Copilului coincide
+    ]
+    assert holidays_between(dt.date(2026, 12, 25), dt.date(2026, 12, 25)) == [(dt.date(2026, 12, 25), "Crăciunul")]
+    assert holidays_between(dt.date(2026, 7, 1), dt.date(2026, 7, 31)) == []
+    assert len(holidays_between(dt.date(2025, 1, 1), dt.date(2027, 12, 31), "MD")) == sum(
+        len(holidays(year, "MD")) for year in (2025, 2026, 2027)
+    )
+
+
+def test_holidays_between_order():
+    with pytest.raises(ValueError):
+        holidays_between(dt.date(2026, 2, 1), dt.date(2026, 1, 1))
+
+
+@pytest.mark.parametrize(
+    ("after", "country", "expected"),
+    [
+        (dt.date(2026, 12, 4), "RO", dt.date(2026, 12, 25)),
+        (dt.date(2026, 12, 25), "RO", dt.date(2026, 12, 26)),
+        (dt.date(2026, 12, 31), "RO", dt.date(2027, 1, 1)),
+        (dt.date(2026, 12, 26), "MD", dt.date(2027, 1, 1)),
+        (dt.date(2026, 11, 29), "RO", dt.date(2026, 11, 30)),
+    ],
+)
+def test_next_holiday(after, country, expected):
+    assert next_holiday(after, country)[0] == expected

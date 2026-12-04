@@ -131,3 +131,37 @@ def is_holiday(value: _dt.date, country: str = "RO") -> bool:
     False
     """
     return holiday_name(value, country) is not None
+
+
+def holidays_between(start: _dt.date, end: _dt.date, country: str = "RO") -> list[tuple[_dt.date, str]]:
+    """Return the holidays from ``start`` to ``end``, both included, in date order.
+
+    Handy for showing which days off fall inside a trip or a leave request.
+
+    >>> import datetime as dt
+    >>> holidays_between(dt.date(2026, 12, 20), dt.date(2027, 1, 3))  # doctest: +NORMALIZE_WHITESPACE
+    [(datetime.date(2026, 12, 25), 'Crăciunul'), (datetime.date(2026, 12, 26), 'Crăciunul'),
+     (datetime.date(2027, 1, 1), 'Anul Nou'), (datetime.date(2027, 1, 2), 'Anul Nou')]
+    """
+    if end < start:
+        raise ValueError("end must not be before start")
+    found = []
+    for year in range(start.year, end.year + 1):
+        found += [(day, name) for day, name in holidays(year, country) if start <= day <= end]
+    return found
+
+
+def next_holiday(after: _dt.date, country: str = "RO") -> tuple[_dt.date, str]:
+    """Return the first holiday strictly after ``after``.
+
+    >>> import datetime as dt
+    >>> next_holiday(dt.date(2026, 12, 4))
+    (datetime.date(2026, 12, 25), 'Crăciunul')
+    >>> next_holiday(dt.date(2026, 12, 4), "MD")
+    (datetime.date(2026, 12, 25), 'Nașterea lui Isus Hristos (Crăciunul pe stil nou)')
+    """
+    for year in (after.year, after.year + 1):
+        for day, name in holidays(year, country):
+            if day > after:
+                return day, name
+    raise AssertionError("unreachable: every year has holidays")  # pragma: no cover
