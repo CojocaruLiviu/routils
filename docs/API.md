@@ -39,6 +39,17 @@ Layout: S YY MM DD JJ NNN C
   NNN serial number
   C   check digit: sum of the first 12 digits times 279146358279, modulo 11 (10 becomes 1)
 
+### `cnp_age(value: str, on: datetime.date | None = None) -> int | None`
+
+Return the age in full years of the CNP holder on ``on`` (default today).
+
+None for an invalid CNP or one whose century is not encoded. Someone born
+on 29 February turns a year older on 1 March in non-leap years.
+
+>>> import datetime
+>>> cnp_age("1800101221144", on=datetime.date(2026, 12, 4))
+46
+
 ### `cnp_birth_date(value: str) -> datetime.date | None`
 
 Return the date of birth encoded in a CNP, or None if it cannot be determined.
@@ -55,9 +66,29 @@ Return the county name encoded in a valid CNP.
 
 Returns ``"fără județ"`` for code 70 and None for an invalid CNP.
 
+### `cnp_sex(value: str) -> str | None`
+
+Return ``"M"`` or ``"F"`` for a valid CNP (odd first digit is male), None otherwise.
+
+Foreigners (first digit 9) have no sex encoded, so None is returned.
+
+>>> cnp_sex("1800101221144"), cnp_sex("2960229460013")
+('M', 'F')
+
 ### `is_valid_cnp(value: str) -> bool`
 
 Return True if ``value`` is a well-formed CNP with a plausible date, county and check digit.
+
+### `make_cnp(born: datetime.date, sex: str, county: int = 40, serial: int = 1) -> str`
+
+Build a valid CNP, for test fixtures and sample data.
+
+``sex`` is ``"M"`` or ``"F"``; the first digit follows from it and the
+century of ``born`` (1800-2099). ``county`` is a CNP county code (1-52 or 70).
+
+>>> import datetime
+>>> make_cnp(datetime.date(1980, 1, 1), "M", county=22, serial=114)
+'1800101221144'
 
 ## routils.counties
 

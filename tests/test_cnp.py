@@ -2,7 +2,7 @@ import datetime as dt
 
 import pytest
 
-from routils.cnp import cnp_birth_date, cnp_check_digit, is_valid_cnp
+from routils.cnp import cnp_age, cnp_birth_date, cnp_check_digit, cnp_county, cnp_sex, is_valid_cnp, make_cnp
 
 
 @pytest.mark.parametrize("value", ["1800101221144", "2960229400011", "5011231700121", "7000229700016"])
@@ -49,3 +49,61 @@ def test_resident_with_impossible_date():
     # 7/8/9 = foreign residents: the century is unknown, but 31 February is never valid
     body = "7000231400001"[:12]
     assert not is_valid_cnp(body + str(cnp_check_digit(body)))
+
+
+def test_cnp_sex():
+    assert cnp_sex("1800101221144") == "M"
+    assert cnp_sex("2960229460013") == "F"
+    assert cnp_sex(make_cnp(dt.date(2005, 6, 1), "F")) == "F"
+    assert cnp_sex("1800101221145") is None
+
+
+def test_cnp_sex_foreigner():
+    first12 = "980010122114"
+    assert cnp_sex(first12 + str(cnp_check_digit(first12))) is None
+
+
+@pytest.mark.parametrize(
+    ("on", "age"),
+    [(dt.date(2026, 2, 28), 29), (dt.date(2026, 3, 1), 30), (dt.date(2024, 2, 29), 28), (dt.date(2024, 2, 28), 27)],
+)
+def test_cnp_age_leap_day(on, age):
+    assert cnp_age("2960229460013", on=on) == age
+
+
+def test_cnp_age_default_today_and_unknown():
+    assert cnp_age("1800101221144") == dt.date.today().year - 1980  # born on 1 January
+    assert cnp_age("bad") is None
+    first12 = "780010122114"
+    assert cnp_age(first12 + str(cnp_check_digit(first12))) is None
+
+
+@pytest.mark.parametrize(
+    ("born", "sex", "first"), [(dt.date(1899, 5, 5), "M", "3"), (dt.date(1950, 5, 5), "F", "2"), (dt.date(2010, 5, 5), "M", "5"), (dt.date(2099, 12, 31), "F", "6")]
+)
+def test_make_cnp(born, sex, first):
+    cnp = make_cnp(born, sex, county=12, serial=999)
+    assert cnp[0] == first and is_valid_cnp(cnp)
+    assert cnp_birth_date(cnp) == born and cnp_sex(cnp) == sex and cnp_county(cnp) == "Cluj"
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"sex": "X"},
+        {"born": dt.date(1799, 1, 1)},
+        {"born": dt.date(2100, 1, 1)},
+        {"county": 53},
+        {"county": 0},
+        {"serial": 0},
+        {"serial": 1000},
+    ],
+)
+def test_make_cnp_errors(kwargs):
+    args = {"born": dt.date(1990, 1, 1), "sex": "M"} | kwargs
+    with pytest.raises(ValueError):
+        make_cnp(**args)
+
+
+def test_make_cnp_county_70():
+    assert cnp_county(make_cnp(dt.date(1990, 1, 1), "M", county=70)) == "fără județ"
