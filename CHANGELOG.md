@@ -4,6 +4,28 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-04
+
+### Added
+- New functions exported from the package root: `words_to_number`, `fraction_to_words`, `find_county`, `county_seat`,
+  `postal_county`, `format_stay`, `split_amount`, `official_name`, `holidays_between`, `next_holiday`,
+  `working_days_in_month`.
+- `routils.numbers.words_to_number`: `o mie două sute treizeci și patru` -> 1234.
+- `routils.fraction.fraction_to_words`: `trei pătrimi`, `doi întregi și o zecime`, `trei sferturi` with `common=True`.
+- `routils.counties`: county seats (`SEATS`), `find_county` (name, plate code or seat) and `county_seat`.
+- `routils.holidays`: `holidays_between` and `next_holiday`.
+- `routils.workdays.working_days_in_month`.
+- `routils.durations.format_stay`: `5 zile / 4 nopți`.
+- `routils.money.split_amount`: installments that add up exactly.
+- `routils.names`: `official_name` (`POPESCU Ion`) and `split_official_name`.
+- `routils.phone.format_phone(..., national=True)`: `069 123 456`.
+- `routils.postal.postal_county`: the county of a Romanian postal code.
+- Command line: `number`, `roman`, `county`, `phone`, `plate` and `postal` commands; `workdays 12.2026` counts a month.
+
+### Fixed
+- Bucharest phone numbers are grouped with their two-digit area code (`+40 21 315 1234`).
+- The `routils.postal` docstring said codes starting with `08` were Ilfov; they are Giurgiu.
+
 ## [0.6.0] - 2026-12-04
 
 ### Added
