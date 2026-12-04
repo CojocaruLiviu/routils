@@ -45,6 +45,8 @@ The most used functions are exported from `routils` itself; the rest are in the 
 
 ## Command line
 
+After `pip install .` the same commands are available as `routils <command>`.
+
 ```
 python -m routils check 1800101221144          # -> CNP
 python -m routils words 123.50 --currency MDL   # -> o sută douăzeci și trei de lei și cincizeci de bani
@@ -71,6 +73,12 @@ python -m routils workdays 12.2026            # -> 21
 python -m routils phone 069 123 456           # -> +37369123456  +373 69 123 456  069 123 456  (MD, mobil)
 python -m routils plate cj12abc               # -> CJ 12 ABC (RO, județul Cluj)
 python -m routils postal 030167               # -> 030167 (București, Sectorul 3)
+python -m routils time zece fără un sfert     # -> 09:45  ora nouă și patruzeci și cinci de minute
+python -m routils age 10.12.2016 --on 4.12.2026 # -> 9 ani la 4 decembrie 2026
+python -m routils stay 28.11.2026 3.12.2026   # -> 28 noiembrie – 3 decembrie 2026: 6 zile / 5 nopți (+ holidays inside)
+python -m routils split 1.000 3 --currency eur # -> 333,34 EUR / 333,33 EUR / 333,33 EUR
+python -m routils words 1.234,56              # -> o mie două sute treizeci și patru de lei și cincizeci și șase de bani
+python -m routils holidays --next             # -> vineri, 25 decembrie 2026  Crăciunul (peste 21 de zile)
 ```
 
 ## Development
