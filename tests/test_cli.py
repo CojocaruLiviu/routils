@@ -201,3 +201,23 @@ def test_iban_invalid(capsys):
     assert capsys.readouterr().out.strip() == "invalid IBAN"
     with pytest.raises(SystemExit):
         main(["iban", "--make", "RO", "BTRL0130"])
+
+
+@pytest.mark.parametrize(
+    ("argv", "out"),
+    [
+        (["deadline", "4.12.2026", "--days", "15"], "luni, 21 decembrie 2026"),
+        (["deadline", "2026-12-04", "--days", "10", "--procedural"], "marți, 15 decembrie 2026"),
+        (["deadline", "20 noiembrie 2026", "--days", "10", "--country", "md"], "luni, 30 noiembrie 2026"),
+        (["deadline", "31.01.2026", "--months", "1"], "luni, 2 martie 2026"),
+    ],
+)
+def test_deadline(capsys, argv, out):
+    assert main(argv) == 0
+    assert capsys.readouterr().out.strip() == out
+
+
+@pytest.mark.parametrize("argv", [["deadline", "mâine", "--days", "3"], ["deadline", "1.12.2026"], ["deadline", "1.12.2026", "--days", "-2"]])
+def test_deadline_invalid(argv):
+    with pytest.raises(SystemExit):
+        main(argv)
