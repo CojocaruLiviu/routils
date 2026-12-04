@@ -335,3 +335,21 @@ def test_workdays_month(capsys, argv, out):
 def test_workdays_month_invalid(argv):
     with pytest.raises(SystemExit):
         main(argv)
+
+
+@pytest.mark.parametrize(
+    ("argv", "out"),
+    [
+        (["phone", "069", "123", "456"], "+37369123456  +373 69 123 456  069 123 456  (MD, mobil)"),
+        (["phone", "0040213151234"], "+40213151234  +40 21 315 1234  021 315 1234  (RO, fix)"),
+        (["phone", "+40 722-123-456"], "+40722123456  +40 722 123 456  0722 123 456  (RO, mobil)"),
+    ],
+)
+def test_phone(capsys, argv, out):
+    assert main(argv) == 0
+    assert capsys.readouterr().out.strip() == out
+
+
+def test_phone_invalid(capsys):
+    assert main(["phone", "12345"]) == 1
+    assert capsys.readouterr().out.strip() == "not an MD or RO phone number"
