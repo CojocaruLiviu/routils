@@ -36,6 +36,8 @@ Commands:
   ``25.12.2026``) and show its weekday, holiday and working-day status.
 * ``time TEXT [--digits]`` -- read a time (``14:30``, ``zece fără un sfert``) and say it
   in Romanian words.
+* ``stay START END [--country RO|MD]`` -- describe a trip: period, ``5 zile / 4 nopți``
+  and the public holidays that fall inside it.
 * ``deadline START (--days N | --months N) [--procedural] [--country RO|MD]`` --
   last day of a legal term, moved past weekends and holidays.
 * ``duration TEXT [--words]`` -- normalize a duration (``1h30m``, ``5400``, ``1:30``)
@@ -54,11 +56,19 @@ from routils.cnp import cnp_age, cnp_birth_date, cnp_county, cnp_sex, is_valid_c
 from routils.counties import COUNTIES, SEATS, find_county
 from routils.cui import is_valid_cui
 from routils.cyrillic import cyrillic_to_latin
-from routils.dates import WEEKDAYS, format_date, parse_date, parse_relative_date, parse_time, time_to_words
+from routils.dates import (
+    WEEKDAYS,
+    format_date,
+    format_date_range,
+    parse_date,
+    parse_relative_date,
+    parse_time,
+    time_to_words,
+)
 from routils.deadlines import legal_deadline
 from routils.districts import DISTRICTS, find_district
-from routils.durations import format_duration, parse_duration
-from routils.holidays import COUNTRIES, holiday_name, holidays, next_holiday
+from routils.durations import format_duration, format_stay, parse_duration
+from routils.holidays import COUNTRIES, holiday_name, holidays, holidays_between, next_holiday
 from routils.iban import format_iban, iban_bank_name, is_valid_iban, make_iban
 from routils.idno import is_valid_idno
 from routils.idnp import is_valid_idnp
@@ -172,6 +182,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_time = sub.add_parser("time", help="read a time and say it in Romanian")
     p_time.add_argument("text", nargs="+")
     p_time.add_argument("--digits", action="store_true", help="keep the numbers in digits")
+    p_stay = sub.add_parser("stay", help="describe a trip: period, days/nights and holidays inside it")
+    p_stay.add_argument("start")
+    p_stay.add_argument("end")
+    p_stay.add_argument("--country", default="RO", type=str.upper, choices=COUNTRIES)
     p_dl = sub.add_parser("deadline", help="last day of a legal term")
     p_dl.add_argument("start")
     p_dl.add_argument("--days", type=int, default=0)
@@ -379,6 +393,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         if moment is None:
             parser.error("times must look like 14:30, ora 9 or zece fără un sfert")
         print(f"{moment:%H:%M}  {time_to_words(moment, words=not args.digits)}")
+        return 0
+    if args.command == "stay":
+        first, last = parse_relative_date(args.start), parse_relative_date(args.end)
+        if first is None or last is None:
+            parser.error("dates must look like 1.12.2026, 2026-12-01, 1 decembrie 2026 or vineri")
+        try:
+            summary = f"{format_date_range(first, last)}: {format_stay(first, last)}"
+            inside = holidays_between(first, last, args.country)
+        except ValueError as error:
+            parser.error(str(error))
+        print(summary)
+        for holiday_day, holiday_title in inside:
+            print(f"  {format_date(holiday_day, weekday=True)}  {holiday_title}")
         return 0
     if args.command == "deadline":
         start = parse_date(args.start)

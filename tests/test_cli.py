@@ -433,3 +433,20 @@ def test_holidays_next_tomorrow(capsys, monkeypatch):
 def test_holidays_next_real_today(capsys):
     assert main(["holidays", "--next"]) == 0
     assert "(peste " in capsys.readouterr().out
+
+
+def test_stay(capsys):
+    assert main(["stay", "28.11.2026", "3.12.2026"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "28 noiembrie – 3 decembrie 2026: 6 zile / 5 nopți",
+        "  luni, 30 noiembrie 2026  Sfântul Andrei",
+        "  marți, 1 decembrie 2026  Ziua Națională a României",
+    ]
+    assert main(["stay", "28.11.2026", "3.12.2026", "--country", "MD"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["28 noiembrie – 3 decembrie 2026: 6 zile / 5 nopți"]
+
+
+@pytest.mark.parametrize("argv", [["stay", "3.12.2026", "1.12.2026"], ["stay", "ieri", "cândva"], ["stay", "1.1.2000", "2.1.2000"]])
+def test_stay_invalid(argv):
+    with pytest.raises(SystemExit):
+        main(argv)
