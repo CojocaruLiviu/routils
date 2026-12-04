@@ -5,7 +5,7 @@ with ``0`` or ``2``). Its last digit is checked with the same 7-3-1 weights as
 the IDNP, see :mod:`routils.idnp`.
 """
 
-from routils.idnp import idnp_check_digit, is_valid_idnp
+from routils.idnp import idnp_check_digit, is_valid_idnp, make_md_code
 
 
 def is_valid_idno(value: str) -> bool:
@@ -28,3 +28,14 @@ def md_code_kind(value: str) -> str | None:
     if is_valid_idnp(value):
         return "IDNP"
     return None
+
+
+def make_idno(year: int = 2003, office: int = 0, serial: int = 1) -> str:
+    """Build a valid IDNO (company code), for test fixtures and sample data.
+
+    Same layout as :func:`routils.idnp.make_idnp`, starting with ``1``.
+
+    >>> make_idno(2003, 600, 12345)
+    '1003600123459'
+    """
+    return make_md_code("1", year, office, serial)
