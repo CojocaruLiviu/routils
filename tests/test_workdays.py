@@ -2,7 +2,13 @@ import datetime as dt
 
 import pytest
 
-from routils.workdays import add_working_days, is_working_day, next_working_day, working_days_between
+from routils.workdays import (
+    add_working_days,
+    is_working_day,
+    next_working_day,
+    working_days_between,
+    working_days_in_month,
+)
 
 
 @pytest.mark.parametrize(
@@ -61,3 +67,17 @@ def test_between():
 def test_between_reversed():
     with pytest.raises(ValueError):
         working_days_between(dt.date(2026, 12, 2), dt.date(2026, 12, 1))
+
+
+def test_working_days_in_month_2026():
+    ro = [working_days_in_month(2026, month) for month in range(1, 13)]
+    md = [working_days_in_month(2026, month, "MD") for month in range(1, 13)]
+    assert ro == [18, 20, 22, 20, 20, 21, 23, 21, 22, 22, 20, 21]
+    assert md == [19, 20, 22, 20, 20, 21, 23, 19, 22, 22, 21, 22]
+    assert sum(ro) == 250
+
+
+@pytest.mark.parametrize("month", [0, 13])
+def test_working_days_in_month_invalid(month):
+    with pytest.raises(ValueError):
+        working_days_in_month(2026, month)
