@@ -4,6 +4,27 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-04
+
+### Added
+- New functions exported from the package root: `legal_deadline`, `format_date_range`, `parse_relative_date`,
+  `decimal_to_words`, `percent_to_words`, `to_roman`, `from_roman`, `century`, `cnp_sex`, `cnp_age`, `parse_duration`.
+- `amount_to_words` and the `words` command support `GBP` (lire sterline / pence) and `CHF` (franci elvețieni / centimi);
+  `parse_amount` accepts the `GBP`, `£` and `CHF` suffixes.
+- `routils.durations.parse_duration`: `2 ore și 5 minute`, `1h30m`, `1:30` -> seconds.
+- `routils.roman`: `to_roman`, `from_roman` and `century` (`1859` -> `secolul al XIX-lea`).
+- `routils.numbers.decimal_to_words` (`3,14` -> `trei virgulă paisprezece`) and `percent_to_words`.
+- `routils.deadlines.legal_deadline`: legal terms in days or months, free days with `procedural=True`,
+  moved past weekends and public holidays.
+- `routils.dates`: `format_date_range` (`1–5 decembrie 2026`), `parse_relative_date` (`mâine`, `peste 3 zile`,
+  `vinerea viitoare`) and `add_months` (moved from `routils.deadlines`, still importable there).
+- `routils.cnp`: `cnp_sex`, `cnp_age`, `make_cnp`; `routils.cui.make_cui`; `routils.idnp.make_idnp`,
+  `make_md_code`; `routils.idno.make_idno` -- valid codes for test fixtures.
+- Command line: `duration`, `iban` (`--make`), `deadline`, `cnp` and `date` commands.
+
+### Fixed
+- The `cnp` command writes the age with `de` when Romanian needs it (`30 de ani`).
+
 ## [0.5.0] - 2026-12-02
 
 ### Added
