@@ -464,6 +464,17 @@ Return the public holidays of ``year`` as sorted ``(date, name)`` pairs.
 >>> len(holidays(2026, "RO"))
 17
 
+### `holidays_between(start: datetime.date, end: datetime.date, country: str = 'RO') -> list[tuple[datetime.date, str]]`
+
+Return the holidays from ``start`` to ``end``, both included, in date order.
+
+Handy for showing which days off fall inside a trip or a leave request.
+
+>>> import datetime as dt
+>>> holidays_between(dt.date(2026, 12, 20), dt.date(2027, 1, 3))  # doctest: +NORMALIZE_WHITESPACE
+[(datetime.date(2026, 12, 25), 'Crăciunul'), (datetime.date(2026, 12, 26), 'Crăciunul'),
+ (datetime.date(2027, 1, 1), 'Anul Nou'), (datetime.date(2027, 1, 2), 'Anul Nou')]
+
 ### `is_holiday(value: datetime.date, country: str = 'RO') -> bool`
 
 Return ``True`` when ``value`` is a public holiday in ``country``.
@@ -473,6 +484,16 @@ Return ``True`` when ``value`` is a public holiday in ``country``.
 True
 >>> is_holiday(datetime.date(2026, 4, 10), "MD")
 False
+
+### `next_holiday(after: datetime.date, country: str = 'RO') -> tuple[datetime.date, str]`
+
+Return the first holiday strictly after ``after``.
+
+>>> import datetime as dt
+>>> next_holiday(dt.date(2026, 12, 4))
+(datetime.date(2026, 12, 25), 'Crăciunul')
+>>> next_holiday(dt.date(2026, 12, 4), "MD")
+(datetime.date(2026, 12, 25), 'Nașterea lui Isus Hristos (Crăciunul pe stil nou)')
 
 ### `orthodox_easter(year: int) -> datetime.date`
 
