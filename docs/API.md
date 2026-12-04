@@ -22,6 +22,7 @@ Generated from the docstrings by `scripts/gen_docs.py`; do not edit by hand.
 - [`routils.plates`](#routilsplates)
 - [`routils.plural`](#routilsplural)
 - [`routils.postal`](#routilspostal)
+- [`routils.roman`](#routilsroman)
 - [`routils.slugs`](#routilsslugs)
 - [`routils.vat`](#routilsvat)
 - [`routils.workdays`](#routilsworkdays)
@@ -674,6 +675,45 @@ Return True if ``value`` is a RO or MD postal code (optionally of ``country``).
 Return ``"400001"`` or ``"MD-2001"``; None if invalid.
 
 A bare 4-digit code is treated as Moldovan. Pass ``country`` to require one country.
+
+## routils.roman
+
+Roman numerals, as used in Romanian for centuries, monarchs and chapters.
+
+``secolul al XIX-lea``, ``Carol I``, ``capitolul IV``. :func:`century` writes the
+century of a year the way it is said and written in Romanian.
+
+### `century(year: int, roman: bool = True) -> str`
+
+Return the century of ``year`` as written in Romanian.
+
+Years 1901-2000 are the twentieth century; ``roman=False`` spells the
+ordinal in words.
+
+>>> century(1859)
+'secolul al XIX-lea'
+>>> century(2026), century(2000)
+('secolul al XXI-lea', 'secolul al XX-lea')
+>>> century(101), century(2026, roman=False)
+('secolul al II-lea', 'secolul al douăzeci și unulea')
+>>> century(50)
+'secolul I'
+
+### `from_roman(text: str) -> int | None`
+
+Read a Roman numeral (any case); None if it is not a valid, canonical one.
+
+>>> from_roman("xix"), from_roman("MMXXVI")
+(19, 2026)
+>>> from_roman("IIII") is None
+True
+
+### `to_roman(n: int) -> str`
+
+Write ``n`` (1 to 3999) in Roman numerals.
+
+>>> to_roman(19), to_roman(2026)
+('XIX', 'MMXXVI')
 
 ## routils.slugs
 
