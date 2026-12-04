@@ -464,3 +464,24 @@ def test_split(capsys):
 def test_split_invalid(argv):
     with pytest.raises(SystemExit):
         main(argv)
+
+
+@pytest.mark.parametrize(
+    ("argv", "out"),
+    [
+        (["age", "10.12.2016", "--on", "4.12.2026"], "9 ani la 4 decembrie 2026"),
+        (["age", "4.12.2016", "--on", "2026-12-04"], "10 ani la 4 decembrie 2026"),
+        (["age", "1.1.1996", "--on", "1 ianuarie 2026"], "30 de ani la 1 ianuarie 2026"),
+        (["age", "4.12.2025"], "1 an la 4 decembrie 2026"),
+    ],
+)
+def test_age(capsys, monkeypatch, argv, out):
+    monkeypatch.setattr("routils.__main__._today", lambda: dt.date(2026, 12, 4))
+    assert main(argv) == 0
+    assert capsys.readouterr().out.strip() == out
+
+
+@pytest.mark.parametrize("argv", [["age", "ieri"], ["age", "1.1.2030", "--on", "1.1.2026"], ["age", "1.1.2000", "--on", "cândva"]])
+def test_age_invalid(argv):
+    with pytest.raises(SystemExit):
+        main(argv)
