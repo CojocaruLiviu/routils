@@ -272,6 +272,21 @@ datetime.date(2026, 12, 7)
 >>> parse_relative_date("1 ianuarie 2027", day)
 datetime.date(2027, 1, 1)
 
+### `parse_time(value: str) -> datetime.time | None`
+
+Read a time of day: ``14:30``, ``ora 9``, ``nouă și jumătate``, ``zece fără un sfert``.
+
+Accepts what :func:`time_to_words` writes, digits with ``:`` or ``.``, and
+the spoken forms with ``și`` / ``fără``, ``jumătate`` and ``un sfert``.
+Hours are read as given (24-hour clock); None if the text is not a time.
+
+>>> parse_time("ora paisprezece și treizeci de minute")
+datetime.time(14, 30)
+>>> parse_time("zece fără un sfert")
+datetime.time(9, 45)
+>>> parse_time("La ora 9.05")
+datetime.time(9, 5)
+
 ### `time_to_words(value: datetime.time, words: bool = True) -> str`
 
 Say a time of day the way it is announced in Romanian (24-hour clock).

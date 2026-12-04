@@ -11,7 +11,7 @@ import datetime as _dt
 import re
 
 from routils.diacritics import strip_diacritics
-from routils.numbers import number_to_words
+from routils.numbers import number_to_words, words_to_number
 from routils.plural import count_noun
 
 MONTHS = [
@@ -204,3 +204,66 @@ def parse_relative_date(value: str, today: _dt.date | None = None) -> _dt.date |
             ahead = (names.index(word) - base.weekday() - 1) % 7 + 1
             return base + _dt.timedelta(days=ahead)
     return parse_date(value)
+
+
+_CLOCK_RE = re.compile(r"(\d{1,2})(?:[:.h](\d{2}))?")
+_SPECIAL_MINUTES = {"jumatate": 30, "un sfert": 15, "sfert": 15}
+
+
+def _number(text: str) -> int | None:
+    text = text.strip().removesuffix(" de minute").removesuffix(" minute").removesuffix(" minut").strip()
+    if text in _SPECIAL_MINUTES:
+        return _SPECIAL_MINUTES[text]
+    if text.isdigit():
+        return int(text)
+    if text in ("un", "o"):
+        return 1
+    # only the canonical spelling, so that "douăzeci și unu și un minut" splits one way
+    n = words_to_number(text)
+    if n is None or text not in {strip_diacritics(number_to_words(n, gender)) for gender in ("m", "f")}:
+        return None
+    return n
+
+
+def parse_time(value: str) -> _dt.time | None:
+    """Read a time of day: ``14:30``, ``ora 9``, ``nouă și jumătate``, ``zece fără un sfert``.
+
+    Accepts what :func:`time_to_words` writes, digits with ``:`` or ``.``, and
+    the spoken forms with ``și`` / ``fără``, ``jumătate`` and ``un sfert``.
+    Hours are read as given (24-hour clock); None if the text is not a time.
+
+    >>> parse_time("ora paisprezece și treizeci de minute")
+    datetime.time(14, 30)
+    >>> parse_time("zece fără un sfert")
+    datetime.time(9, 45)
+    >>> parse_time("La ora 9.05")
+    datetime.time(9, 5)
+    """
+    if not isinstance(value, str):
+        return None
+    text = " ".join(strip_diacritics(value).lower().split())
+    text = re.sub(r"^(?:la\s+)?(?:ora\s+)?", "", text).removesuffix(" fix").strip()
+    if clock := _CLOCK_RE.fullmatch(text):
+        hour, minute = int(clock[1]), int(clock[2] or 0)
+    else:
+        # "douăzeci și unu și un minut": try the whole text, then every și/fără, and keep the
+        # first reading that is a valid time
+        found = None
+        candidates = [(text, "", "")] + [
+            (text[: m.start()], m[1], text[m.end() :]) for m in re.finditer(r"\s+(si|fara)\s+", text)
+        ]
+        for before, sep, after in candidates:
+            hour_number, minute_number = _number(before), (_number(after) if sep else 0)
+            if hour_number is None or minute_number is None:
+                continue
+            if sep == "fara":
+                hour_number, minute_number = hour_number - 1, 60 - minute_number
+            if 0 <= hour_number <= 23 and 0 <= minute_number <= 59:
+                found = hour_number, minute_number
+                break
+        if found is None:
+            return None
+        hour, minute = found
+    if not (0 <= hour <= 23 and 0 <= minute <= 59):
+        return None
+    return _dt.time(hour, minute)
