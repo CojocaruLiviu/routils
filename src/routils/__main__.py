@@ -18,6 +18,8 @@ Commands:
 * ``district [NAME]`` -- look up a Moldovan district and its seat; list all without NAME.
 * ``iban VALUE [--make COUNTRY]`` -- validate and format an IBAN, naming the bank
   when known; with ``--make`` build the IBAN from a country code and a BBAN.
+* ``deadline START (--days N | --months N) [--procedural] [--country RO|MD]`` --
+  last day of a legal term, moved past weekends and holidays.
 * ``duration TEXT [--words]`` -- normalize a duration (``1h30m``, ``5400``, ``1:30``)
   to ``1 oră și 30 de minute`` and print the total seconds.
 """
@@ -31,7 +33,8 @@ from decimal import Decimal
 from routils.cnp import is_valid_cnp
 from routils.cui import is_valid_cui
 from routils.cyrillic import cyrillic_to_latin
-from routils.dates import WEEKDAYS, parse_date
+from routils.dates import WEEKDAYS, format_date, parse_date
+from routils.deadlines import legal_deadline
 from routils.districts import DISTRICTS, find_district
 from routils.durations import format_duration, parse_duration
 from routils.holidays import COUNTRIES, holidays
@@ -116,6 +119,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_iban = sub.add_parser("iban", help="validate and format an IBAN, or build one from a BBAN")
     p_iban.add_argument("value", nargs="+")
     p_iban.add_argument("--make", metavar="COUNTRY", help="treat VALUE as a BBAN and add the CCkk prefix")
+    p_dl = sub.add_parser("deadline", help="last day of a legal term")
+    p_dl.add_argument("start")
+    p_dl.add_argument("--days", type=int, default=0)
+    p_dl.add_argument("--months", type=int, default=0)
+    p_dl.add_argument("--procedural", action="store_true", help="free days: count neither the first nor the last day")
+    p_dl.add_argument("--country", default="RO", type=str.upper, choices=COUNTRIES)
     p_dur = sub.add_parser("duration", help="normalize a duration and print it in seconds")
     p_dur.add_argument("text", nargs="+")
     p_dur.add_argument("--words", action="store_true", help="spell the counts in words")
@@ -200,6 +209,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 1
         bank = iban_bank_name(iban)
         print(format_iban(iban) + (f"  ({bank})" if bank else ""))
+        return 0
+    if args.command == "deadline":
+        start = parse_date(args.start)
+        if start is None:
+            parser.error("dates must look like 1.12.2026, 2026-12-01 or 1 decembrie 2026")
+        try:
+            end = legal_deadline(
+                start, days=args.days, months=args.months, procedural=args.procedural, country=args.country
+            )
+        except ValueError as error:
+            parser.error(str(error))
+        print(format_date(end, weekday=True))
         return 0
     if args.command == "duration":
         text = " ".join(args.text)
