@@ -57,7 +57,7 @@ def test_count_noun_feminine():
 
 def test_errors():
     with pytest.raises(ValueError):
-        amount_to_words(1, "GBP")
+        amount_to_words(1, "JPY")
     with pytest.raises(TypeError):
         amount_to_words(True)
 
@@ -125,7 +125,7 @@ def test_amount_in_full():
 
 def test_amount_in_full_errors():
     with pytest.raises(ValueError):
-        amount_in_full(1, "GBP")
+        amount_in_full(1, "JPY")
     with pytest.raises(TypeError):
         amount_in_full(1.5)
 
@@ -155,3 +155,24 @@ def test_usd_uah(amount, currency, words):
 @pytest.mark.parametrize("text", ["1.234,56 USD", "1.234,56$", "1234.56 uah", "1 234,56 ₴"])
 def test_parse_new_suffixes(text):
     assert parse_amount(text) == Decimal("1234.56")
+
+
+@pytest.mark.parametrize(
+    "amount, currency, words",
+    [
+        (1, "GBP", "o liră sterlină"),
+        (2, "GBP", "două lire sterline"),
+        ("20.01", "GBP", "douăzeci de lire sterline și un penny"),
+        ("0.05", "gbp", "cinci pence"),
+        (1, "CHF", "un franc elvețian"),
+        ("21.20", "CHF", "douăzeci și unu de franci elvețieni și douăzeci de centimi"),
+        ("3.01", "chf", "trei franci elvețieni și un centim"),
+    ],
+)
+def test_gbp_chf(amount, currency, words):
+    assert amount_to_words(amount, currency) == words
+
+
+@pytest.mark.parametrize("text", ["12,50 £", "12.50 GBP", "12,50 chf"])
+def test_parse_gbp_chf_suffix(text):
+    assert parse_amount(text) == Decimal("12.50")
