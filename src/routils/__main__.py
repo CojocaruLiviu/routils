@@ -11,6 +11,8 @@ Commands:
 * ``holidays YEAR [--country RO|MD]`` -- list the public holidays of a year.
 * ``workdays START END [--country RO|MD]`` -- count working days, both ends
   included; dates as ``1.12.2026``, ``2026-12-01`` or ``1 decembrie 2026``.
+* ``number VALUE [--gender m|f|n]`` -- digits to Romanian words (decimals too) or
+  words back to digits: ``1234`` <-> ``o mie două sute treizeci și patru``.
 * ``ordinal N [--gender m|f|n] [--digits]`` -- ``al doilea``, ``a doua``.
 * ``vat AMOUNT [--country RO|MD] [--reduced | --rate PERCENT] [--gross]`` --
   net, VAT and total for a net amount (or split a gross amount with ``--gross``).
@@ -46,7 +48,7 @@ from routils.idno import is_valid_idno
 from routils.idnp import is_valid_idnp
 from routils.money import CURRENCIES, amount_to_words, format_amount, parse_amount
 from routils.names import capitalize_name, initials
-from routils.numbers import GENDERS
+from routils.numbers import GENDERS, decimal_to_words, words_to_number
 from routils.ordinals import ordinal
 from routils.phone import normalize_phone
 from routils.plates import is_valid_plate
@@ -102,6 +104,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_work.add_argument("start")
     p_work.add_argument("end")
     p_work.add_argument("--country", default="RO", type=str.upper, choices=COUNTRIES)
+    p_num = sub.add_parser("number", help="number to Romanian words, or words to number")
+    p_num.add_argument("value", nargs="+")
+    p_num.add_argument("--gender", default="m", choices=GENDERS)
     p_ord = sub.add_parser("ordinal", help="Romanian ordinal number")
     p_ord.add_argument("n", type=int)
     p_ord.add_argument("--gender", default="m", choices=GENDERS)
@@ -180,6 +185,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             parser.error("dates must look like 1.12.2026, 2026-12-01 or 1 decembrie 2026")
         try:
             print(working_days_between(start, end, args.country))
+        except ValueError as error:
+            parser.error(str(error))
+        return 0
+    if args.command == "number":
+        text = " ".join(args.value)
+        if any(ch.isalpha() for ch in text):
+            number = words_to_number(text)
+            if number is None:
+                parser.error(f"not a number in words: {text!r}")
+            print(number)
+            return 0
+        try:
+            print(decimal_to_words(text, args.gender))
         except ValueError as error:
             parser.error(str(error))
         return 0
