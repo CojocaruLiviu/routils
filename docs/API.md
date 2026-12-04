@@ -391,12 +391,13 @@ Durations written in Romanian: ``2 ore și 5 minute``, ``o zi, 3 ore și 20 de m
 Useful for travel times, trip lengths and countdowns. Units are days, hours,
 minutes and seconds; zero parts are left out.
 
-### `format_duration(value: int | datetime.timedelta, words: bool = False, max_units: int | None = None) -> str`
+### `format_duration(value: int | datetime.timedelta, words: bool = False, max_units: int | None = None, short: bool = False) -> str`
 
 Spell a duration given in seconds or as a :class:`~datetime.timedelta`.
 
 Counts are written in digits by default, in words with ``words=True``.
 ``max_units`` keeps only the largest non-zero units, rounding the rest down.
+``short=True`` gives the compact form used in timetables: ``2 h 5 min``.
 
 >>> format_duration(7500)
 '2 ore și 5 minute'
@@ -404,6 +405,8 @@ Counts are written in digits by default, in words with ``words=True``.
 'o zi, trei ore și douăzeci de minute'
 >>> format_duration(90061, max_units=2)
 '1 zi și 1 oră'
+>>> format_duration(7500, short=True)
+'2 h 5 min'
 
 ### `format_stay(start: datetime.date, end: datetime.date, words: bool = False) -> str`
 
