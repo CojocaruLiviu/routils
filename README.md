@@ -56,6 +56,13 @@ python -m routils slug Ștefan cel Mare          # -> stefan-cel-mare
 python -m routils name ION POPESCU-IONESCU      # -> Ion Popescu-Ionescu
 python -m routils district hancesti             # -> raion Hîncești, centru: Hîncești
 python -m routils check RO91BTRL01301205A12695XX # -> IBAN (Banca Transilvania)
+python -m routils iban --make ro BTRL01301205A12695XX  # -> RO91 BTRL 0130 1205 A126 95XX  (Banca Transilvania)
+python -m routils cnp 2960229460013           # -> născut: 29 februarie 1996 (30 de ani) / sex: feminin / județ: București, Sectorul 6
+python -m routils date 25.12.2026             # -> vineri, 25 decembrie 2026 -- zi liberă (Crăciunul)
+python -m routils date vinerea viitoare       # -> the next Friday, with its working-day status
+python -m routils deadline 4.12.2026 --days 15 # -> luni, 21 decembrie 2026
+python -m routils duration 1h30m              # -> 1 oră și 30 de minute (5400 s)
+python -m routils words 20 --currency GBP     # -> douăzeci de lire sterline
 ```
 
 ## Development

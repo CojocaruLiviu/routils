@@ -6,7 +6,7 @@ Commands:
   IDNO, CUI, IBAN, phone, plate, postal code); exit status 1 if none. For a
   Romanian or Moldovan IBAN the bank is named when known.
 * ``cnp VALUE`` -- decode a Romanian CNP: birth date, sex, age and county.
-* ``words AMOUNT [--currency RON|MDL|EUR]`` -- spell a money amount.
+* ``words AMOUNT [--currency RON|MDL|EUR|USD|UAH|GBP|CHF]`` -- spell a money amount.
 * ``translit TEXT`` -- Moldovan Cyrillic to Latin.
 * ``holidays YEAR [--country RO|MD]`` -- list the public holidays of a year.
 * ``workdays START END [--country RO|MD]`` -- count working days, both ends
