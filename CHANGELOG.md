@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2026-12-04
+
+### Added
+- A `routils` console command (same as `python -m routils`), keywords, classifiers and project URLs in `pyproject.toml`.
+- New functions exported from the package root: `parse_time`, `age`, `vat_breakdown`.
+- `routils.dates.parse_time`: `14:30`, `nouă și jumătate`, `zece fără un sfert`; reads back `time_to_words`.
+- `routils.dates.age`: age in full years on a given day; `cnp_age` uses it.
+- `routils.durations.format_duration(..., short=True)`: `2 h 5 min`.
+- `routils.vat.vat_breakdown`: invoice totals per VAT rate (`per_line=True` for line-by-line rounding).
+- Command line: `time`, `age`, `stay`, `split` commands and `holidays --next`.
+
+### Fixed
+- The `words` command accepts Romanian amounts (`1.234,56`, `1 500 lei`), like `vat` and `split`.
+- `cnp_age` returns None for a day before the birth instead of a negative age.
+
 ## [0.7.0] - 2026-12-04
 
 ### Added
