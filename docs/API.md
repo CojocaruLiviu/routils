@@ -107,6 +107,26 @@ Return the county name for a CNP county code (1-52), or None if unknown.
 
 Return the county name for a vehicle registration prefix such as ``"CJ"`` or ``"B"``.
 
+### `county_seat(text: str) -> str | None`
+
+Return the seat of a county given by name, plate code or seat.
+
+>>> county_seat("Caras Severin")
+'Reșița'
+
+### `find_county(text: str) -> tuple[int, str, str] | None`
+
+Find a county by name, plate code or seat, ignoring diacritics and case.
+
+Returns the ``(cnp_code, plate_code, name)`` entry, or None.
+
+>>> find_county("judetul Timis")
+(35, 'TM', 'Timiș')
+>>> find_county("cj")
+(12, 'CJ', 'Cluj')
+>>> find_county("Târgu Mureș")
+(26, 'MS', 'Mureș')
+
 ## routils.cui
 
 Validation of the Romanian company tax code (CUI / CIF).

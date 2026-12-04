@@ -5,6 +5,10 @@ the city as a whole and 41-46 for sectors 1-6 (47 and 48 were used for the
 former sectors 7 and 8).
 """
 
+import re
+
+from routils.diacritics import normalize_diacritics, strip_diacritics
+
 COUNTIES = [
     (1, "AB", "Alba"),
     (2, "AR", "Arad"),
@@ -66,3 +70,59 @@ def county_by_plate_code(code: str) -> str | None:
     if not isinstance(code, str):
         return None
     return _BY_PLATE.get(code.strip().upper())
+
+
+# County seats (reședințe de județ); Ilfov is administered from Buftea.
+SEATS = {
+    "Alba": "Alba Iulia", "Arad": "Arad", "Argeș": "Pitești", "Bacău": "Bacău", "Bihor": "Oradea",
+    "Bistrița-Năsăud": "Bistrița", "Botoșani": "Botoșani", "Brașov": "Brașov", "Brăila": "Brăila",
+    "Buzău": "Buzău", "Caraș-Severin": "Reșița", "Cluj": "Cluj-Napoca", "Constanța": "Constanța",
+    "Covasna": "Sfântu Gheorghe", "Dâmbovița": "Târgoviște", "Dolj": "Craiova", "Galați": "Galați",
+    "Gorj": "Târgu Jiu", "Harghita": "Miercurea Ciuc", "Hunedoara": "Deva", "Ialomița": "Slobozia",
+    "Iași": "Iași", "Ilfov": "Buftea", "Maramureș": "Baia Mare", "Mehedinți": "Drobeta-Turnu Severin",
+    "Mureș": "Târgu Mureș", "Neamț": "Piatra Neamț", "Olt": "Slatina", "Prahova": "Ploiești",
+    "Satu Mare": "Satu Mare", "Sălaj": "Zalău", "Sibiu": "Sibiu", "Suceava": "Suceava",
+    "Teleorman": "Alexandria", "Timiș": "Timișoara", "Tulcea": "Tulcea", "Vaslui": "Vaslui",
+    "Vâlcea": "Râmnicu Vâlcea", "Vrancea": "Focșani", "București": "București", "Călărași": "Călărași",
+    "Giurgiu": "Giurgiu",
+}
+
+
+def _key(text: str) -> str:
+    text = strip_diacritics(normalize_diacritics(text)).lower().strip()
+    text = re.sub(r"^(?:judetul|jud\.|municipiul|mun\.)\s*", "", text)
+    return re.sub(r"[\s-]+", " ", text)
+
+
+_BY_KEY = {_key(name): entry for entry in COUNTIES for name in (entry[2], SEATS[entry[2]])}
+
+
+def find_county(text: str) -> tuple[int, str, str] | None:
+    """Find a county by name, plate code or seat, ignoring diacritics and case.
+
+    Returns the ``(cnp_code, plate_code, name)`` entry, or None.
+
+    >>> find_county("judetul Timis")
+    (35, 'TM', 'Timiș')
+    >>> find_county("cj")
+    (12, 'CJ', 'Cluj')
+    >>> find_county("Târgu Mureș")
+    (26, 'MS', 'Mureș')
+    """
+    if not isinstance(text, str):
+        return None
+    code = text.strip().upper()
+    for entry in COUNTIES:
+        if entry[1] == code:
+            return entry
+    return _BY_KEY.get(_key(text))
+
+
+def county_seat(text: str) -> str | None:
+    """Return the seat of a county given by name, plate code or seat.
+
+    >>> county_seat("Caras Severin")
+    'Reșița'
+    """
+    entry = find_county(text)
+    return SEATS[entry[2]] if entry else None

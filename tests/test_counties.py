@@ -1,7 +1,7 @@
 import pytest
 
 from routils.cnp import cnp_county
-from routils.counties import COUNTIES, county_by_cnp_code, county_by_plate_code
+from routils.counties import COUNTIES, county_by_cnp_code, county_by_plate_code, county_seat, find_county
 
 
 def test_all_counties_present():
@@ -29,3 +29,43 @@ def test_by_plate_code(code, name):
 )
 def test_cnp_county(cnp, county):
     assert cnp_county(cnp) == county
+
+
+def test_every_county_has_a_seat():
+    from routils.counties import SEATS
+
+    assert set(SEATS) == {name for _, _, name in COUNTIES}
+
+
+@pytest.mark.parametrize(
+    ("text", "name"),
+    [
+        ("Timiș", "Timiș"),
+        ("judetul timis", "Timiș"),
+        ("Jud. Caraș Severin", "Caraș-Severin"),
+        ("bistrita nasaud", "Bistrița-Năsăud"),
+        ("B", "București"),
+        (" cj ", "Cluj"),
+        ("Cluj-Napoca", "Cluj"),
+        ("municipiul Târgu Mureș", "Mureș"),
+        ("Drobeta Turnu Severin", "Mehedinți"),
+        ("Buftea", "Ilfov"),
+        ("Constanţa", "Constanța"),  # cedilla
+        ("CONSTANTA", "Constanța"),
+    ],
+)
+def test_find_county(text, name):
+    entry = find_county(text)
+    assert entry is not None and entry[2] == name
+
+
+@pytest.mark.parametrize("text", ["", "Chișinău", "XX", None])
+def test_find_county_unknown(text):
+    assert find_county(text) is None
+
+
+def test_county_seat():
+    assert county_seat("Caras Severin") == "Reșița"
+    assert county_seat("IF") == "Buftea"
+    assert county_seat("Iași") == "Iași"
+    assert county_seat("Atlantida") is None
