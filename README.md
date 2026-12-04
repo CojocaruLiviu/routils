@@ -14,7 +14,7 @@ Small, dependency-free Python utilities for Romanian and Moldovan data.
 - [x] Numbers to words in Romanian: `routils.numbers.number_to_words` (with gender agreement), `needs_de`
 - [x] Ordinal numbers: `routils.ordinals.ordinal` (`al doilea`, `a doua`, `al 21-lea`)
 - [x] Counting nouns: `routils.plural.count_noun` (`două ore`, `20 de zile`)
-- [x] Money (RON, MDL, EUR, USD, UAH): `routils.money.amount_to_words`, `format_amount` (`1.234,56`), `parse_amount`, `amount_in_full` (`100,00 RON (o sută de lei)`)
+- [x] Money (RON, MDL, EUR, USD, UAH, GBP, CHF): `routils.money.amount_to_words`, `format_amount` (`1.234,56`), `parse_amount`, `amount_in_full` (`100,00 RON (o sută de lei)`)
 - [x] Phone numbers (MD/RO): `routils.phone.normalize_phone` (E.164), `format_phone`, `is_mobile`
 - [x] Postal codes (RO/MD): `routils.postal.normalize_postal_code`, `is_valid_postal_code`, `bucharest_sector`
 - [x] Moldovan districts: `routils.districts.DISTRICTS`, `find_district`, `district_seat` (`Dubăsari` -> `Cocieri`)
