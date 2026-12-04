@@ -7,6 +7,7 @@ Generated from the docstrings by `scripts/gen_docs.py`; do not edit by hand.
 - [`routils.cui`](#routilscui)
 - [`routils.cyrillic`](#routilscyrillic)
 - [`routils.dates`](#routilsdates)
+- [`routils.deadlines`](#routilsdeadlines)
 - [`routils.diacritics`](#routilsdiacritics)
 - [`routils.districts`](#routilsdistricts)
 - [`routils.durations`](#routilsdurations)
@@ -179,6 +180,45 @@ a full hour is ``fix``.
 'ora unu fix'
 >>> time_to_words(_dt.time(9, 5), words=False)
 'ora 9 și 5 minute'
+
+## routils.deadlines
+
+Legal deadlines (``termene``) counted the way Romanian and Moldovan law counts them.
+
+* A term in days does not count the day it starts from; it ends on the last day
+  (Codul civil RO art. 2553; the Moldovan Civil Code counts the same way).
+* Romanian civil procedure counts *free days* (``zile libere``, Codul de
+  procedură civilă art. 181): neither the first nor the last day is counted,
+  so the act can be done on the day after. Use ``procedural=True``.
+* A term in months ends on the same day of the last month, or on the last day
+  of that month when it has no such day (31 January + 1 month = 28 February).
+* When the last day is not a working day, the term moves to the next working
+  day (see :mod:`routils.workdays`).
+
+### `add_months(value: datetime.date, months: int) -> datetime.date`
+
+Move ``months`` calendar months, clamping to the end of a shorter month.
+
+>>> import datetime
+>>> add_months(datetime.date(2026, 1, 31), 1)
+datetime.date(2026, 2, 28)
+>>> add_months(datetime.date(2026, 12, 4), -12)
+datetime.date(2025, 12, 4)
+
+### `legal_deadline(start: datetime.date, *, days: int = 0, months: int = 0, procedural: bool = False, country: str = 'RO') -> datetime.date`
+
+Return the last day on which an act can still be done.
+
+``start`` is the day the term starts to run (communication, signature...).
+Give ``days`` or ``months`` (or both: months are added first).
+
+>>> import datetime
+>>> legal_deadline(datetime.date(2026, 12, 4), days=15)   # ends on Saturday
+datetime.date(2026, 12, 21)
+>>> legal_deadline(datetime.date(2026, 12, 4), days=10, procedural=True)
+datetime.date(2026, 12, 15)
+>>> legal_deadline(datetime.date(2026, 10, 30), months=1)  # 30 Nov is Sf. Andrei
+datetime.date(2026, 12, 2)
 
 ## routils.diacritics
 
