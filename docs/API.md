@@ -700,6 +700,20 @@ A trailing ``%`` in a string is ignored.
 >>> percent_to_words("2,5")
 'doi virgulă cinci la sută'
 
+### `words_to_number(text: str) -> int | None`
+
+Read a number written in Romanian words; None if the text is not one.
+
+The inverse of :func:`number_to_words`, forgiving about diacritics, letter
+case and the feminine forms (``douăzeci și două de mii``).
+
+>>> words_to_number("o mie două sute treizeci și patru")
+1234
+>>> words_to_number("Doua sute de mii")
+200000
+>>> words_to_number("minus cinci")
+-5
+
 ## routils.ordinals
 
 Ordinal numbers in Romanian: ``primul``, ``al doilea``, ``a doua``, ``al 21-lea``.

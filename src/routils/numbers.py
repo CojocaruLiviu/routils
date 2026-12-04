@@ -14,6 +14,8 @@ before the noun (``douăzeci de lei``, ``o sută de lei``); 1..19 do not
 import re
 from decimal import Decimal
 
+from routils.diacritics import strip_diacritics
+
 _UNITS = ["zero", "unu", "doi", "trei", "patru", "cinci", "șase", "șapte", "opt", "nouă"]
 _TEENS = ["zece", "unsprezece", "doisprezece", "treisprezece", "paisprezece", "cincisprezece",
           "șaisprezece", "șaptesprezece", "optsprezece", "nouăsprezece"]
@@ -159,3 +161,56 @@ def percent_to_words(value: int | str | Decimal) -> str:
     if isinstance(value, str):
         value = value.strip().removesuffix("%").strip()
     return decimal_to_words(value) + " la sută"
+
+
+def _word_values() -> dict[str, int]:
+    values = {"un": 1, "una": 1, "o": 1, "doua": 2}
+    for i, word in enumerate(_UNITS):
+        values[strip_diacritics(word)] = i
+    for i, word in enumerate(_TEENS):
+        values[strip_diacritics(word)] = 10 + i
+    values["douasprezece"] = 12
+    for i, word in enumerate(_TENS[2:], 2):
+        values[strip_diacritics(word)] = 10 * i
+    return values
+
+
+_WORD_VALUES = _word_values()
+_SCALE_WORDS = {"mie": 10**3, "mii": 10**3, "milion": 10**6, "milioane": 10**6, "miliard": 10**9, "miliarde": 10**9}
+
+
+def words_to_number(text: str) -> int | None:
+    """Read a number written in Romanian words; None if the text is not one.
+
+    The inverse of :func:`number_to_words`, forgiving about diacritics, letter
+    case and the feminine forms (``douăzeci și două de mii``).
+
+    >>> words_to_number("o mie două sute treizeci și patru")
+    1234
+    >>> words_to_number("Doua sute de mii")
+    200000
+    >>> words_to_number("minus cinci")
+    -5
+    """
+    if not isinstance(text, str):
+        return None
+    words = strip_diacritics(text).lower().replace("-", " ").split()
+    sign = 1
+    if words[:1] == ["minus"]:
+        sign, words = -1, words[1:]
+    words = [w for w in words if w not in ("si", "de")]
+    if not words:
+        return None
+    total, current, last_scale = 0, 0, 10**12
+    for word in words:
+        if word in _WORD_VALUES:
+            current += _WORD_VALUES[word]
+        elif word in ("suta", "sute"):
+            current = (current or 1) * 100
+        elif word in _SCALE_WORDS and _SCALE_WORDS[word] < last_scale:
+            last_scale = _SCALE_WORDS[word]
+            total += (current or 1) * last_scale
+            current = 0
+        else:
+            return None
+    return sign * (total + current)

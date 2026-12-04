@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import pytest
 
-from routils.numbers import decimal_to_words, needs_de, number_to_words, percent_to_words
+from routils.numbers import GENDERS, decimal_to_words, needs_de, number_to_words, percent_to_words, words_to_number
 
 
 @pytest.mark.parametrize(
@@ -118,3 +118,41 @@ def test_decimal_to_words_type(value):
 )
 def test_percent_to_words(value, words):
     assert percent_to_words(value) == words
+
+
+@pytest.mark.parametrize(
+    ("text", "n"),
+    [
+        ("zero", 0),
+        ("unu", 1),
+        ("o", 1),
+        ("douăsprezece", 12),
+        ("paisprezece", 14),
+        ("douăzeci și unu", 21),
+        ("douazeci si una", 21),
+        ("o sută", 100),
+        ("o sută unu", 101),
+        ("nouă sute nouăzeci și nouă", 999),
+        ("o mie", 1000),
+        ("două mii", 2000),
+        ("douăzeci și două de mii", 22000),
+        ("o sută de mii", 100000),
+        ("un milion două sute de mii trei", 1200003),
+        ("două miliarde", 2 * 10**9),
+        ("MINUS Șapte", -7),
+        ("o mie două sute treizeci și patru", 1234),
+    ],
+)
+def test_words_to_number(text, n):
+    assert words_to_number(text) == n
+
+
+@pytest.mark.parametrize("n", [*range(0, 1200), 1999, 21000, 100001, 999999, 1000000, 22222222, 987654321012])
+def test_words_to_number_round_trip(n):
+    for gender in GENDERS:
+        assert words_to_number(number_to_words(n, gender)) == n
+
+
+@pytest.mark.parametrize("text", ["", "minus", "și", "lei", "o mie o mie", "un milion un miliard", "cinci banane", None])
+def test_words_to_number_invalid(text):
+    assert words_to_number(text) is None
