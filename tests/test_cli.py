@@ -237,3 +237,24 @@ def test_cnp_resident_and_invalid(capsys):
     assert capsys.readouterr().out.splitlines() == ["născut: necunoscut (rezident/străin)", "sex:    necunoscut", "județ:  fără județ"]
     assert main(["cnp", "1800101221145"]) == 1
     assert capsys.readouterr().out.strip() == "invalid CNP"
+
+
+@pytest.mark.parametrize(
+    ("argv", "out"),
+    [
+        (["date", "25.12.2026"], "vineri, 25 decembrie 2026 -- zi liberă (Crăciunul)"),
+        (["date", "1", "decembrie", "2026", "--country", "MD"], "marți, 1 decembrie 2026 -- zi lucrătoare"),
+        (["date", "5.12.2026"], "sâmbătă, 5 decembrie 2026 -- zi liberă"),
+        (["date", "azi"], None),
+    ],
+)
+def test_date(capsys, argv, out):
+    assert main(argv) == 0
+    printed = capsys.readouterr().out.strip()
+    assert printed == out if out else " -- zi " in printed
+
+
+@pytest.mark.parametrize("argv", [["date", "cândva"], ["date", "1.1.2000"]])
+def test_date_invalid(argv):
+    with pytest.raises(SystemExit):
+        main(argv)
