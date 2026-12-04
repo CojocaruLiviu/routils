@@ -33,6 +33,8 @@ Commands:
   when known; with ``--make`` build the IBAN from a country code and a BBAN.
 * ``date TEXT [--country RO|MD]`` -- read a date (``mâine``, ``vinerea viitoare``,
   ``25.12.2026``) and show its weekday, holiday and working-day status.
+* ``time TEXT [--digits]`` -- read a time (``14:30``, ``zece fără un sfert``) and say it
+  in Romanian words.
 * ``deadline START (--days N | --months N) [--procedural] [--country RO|MD]`` --
   last day of a legal term, moved past weekends and holidays.
 * ``duration TEXT [--words]`` -- normalize a duration (``1h30m``, ``5400``, ``1:30``)
@@ -50,7 +52,7 @@ from routils.cnp import cnp_age, cnp_birth_date, cnp_county, cnp_sex, is_valid_c
 from routils.counties import COUNTIES, SEATS, find_county
 from routils.cui import is_valid_cui
 from routils.cyrillic import cyrillic_to_latin
-from routils.dates import WEEKDAYS, format_date, parse_date, parse_relative_date
+from routils.dates import WEEKDAYS, format_date, parse_date, parse_relative_date, parse_time, time_to_words
 from routils.deadlines import legal_deadline
 from routils.districts import DISTRICTS, find_district
 from routils.durations import format_duration, parse_duration
@@ -159,6 +161,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_date = sub.add_parser("date", help="weekday, holiday and working-day status of a date")
     p_date.add_argument("text", nargs="+")
     p_date.add_argument("--country", default="RO", type=str.upper, choices=COUNTRIES)
+    p_time = sub.add_parser("time", help="read a time and say it in Romanian")
+    p_time.add_argument("text", nargs="+")
+    p_time.add_argument("--digits", action="store_true", help="keep the numbers in digits")
     p_dl = sub.add_parser("deadline", help="last day of a legal term")
     p_dl.add_argument("start")
     p_dl.add_argument("--days", type=int, default=0)
@@ -354,6 +359,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             parser.error(str(error))
         status = "zi lucrătoare" if working else "zi liberă"
         print(f"{format_date(when, weekday=True)} -- {status}" + (f" ({holiday})" if holiday else ""))
+        return 0
+    if args.command == "time":
+        moment = parse_time(" ".join(args.text))
+        if moment is None:
+            parser.error("times must look like 14:30, ora 9 or zece fără un sfert")
+        print(f"{moment:%H:%M}  {time_to_words(moment, words=not args.digits)}")
         return 0
     if args.command == "deadline":
         start = parse_date(args.start)
