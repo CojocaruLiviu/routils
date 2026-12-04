@@ -19,6 +19,8 @@ Commands:
 * ``district [NAME]`` -- look up a Moldovan district and its seat; list all without NAME.
 * ``iban VALUE [--make COUNTRY]`` -- validate and format an IBAN, naming the bank
   when known; with ``--make`` build the IBAN from a country code and a BBAN.
+* ``date TEXT [--country RO|MD]`` -- read a date (``mâine``, ``vinerea viitoare``,
+  ``25.12.2026``) and show its weekday, holiday and working-day status.
 * ``deadline START (--days N | --months N) [--procedural] [--country RO|MD]`` --
   last day of a legal term, moved past weekends and holidays.
 * ``duration TEXT [--words]`` -- normalize a duration (``1h30m``, ``5400``, ``1:30``)
@@ -34,11 +36,11 @@ from decimal import Decimal
 from routils.cnp import cnp_age, cnp_birth_date, cnp_county, cnp_sex, is_valid_cnp
 from routils.cui import is_valid_cui
 from routils.cyrillic import cyrillic_to_latin
-from routils.dates import WEEKDAYS, format_date, parse_date
+from routils.dates import WEEKDAYS, format_date, parse_date, parse_relative_date
 from routils.deadlines import legal_deadline
 from routils.districts import DISTRICTS, find_district
 from routils.durations import format_duration, parse_duration
-from routils.holidays import COUNTRIES, holidays
+from routils.holidays import COUNTRIES, holiday_name, holidays
 from routils.iban import format_iban, iban_bank_name, is_valid_iban, make_iban
 from routils.idno import is_valid_idno
 from routils.idnp import is_valid_idnp
@@ -51,7 +53,7 @@ from routils.plates import is_valid_plate
 from routils.postal import is_valid_postal_code
 from routils.slugs import slugify
 from routils.vat import split_gross, vat_amount, vat_rate
-from routils.workdays import working_days_between
+from routils.workdays import is_working_day, working_days_between
 
 CHECKS: list[tuple[str, Callable[[str], bool]]] = [
     ("CNP", is_valid_cnp),
@@ -122,6 +124,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_iban = sub.add_parser("iban", help="validate and format an IBAN, or build one from a BBAN")
     p_iban.add_argument("value", nargs="+")
     p_iban.add_argument("--make", metavar="COUNTRY", help="treat VALUE as a BBAN and add the CCkk prefix")
+    p_date = sub.add_parser("date", help="weekday, holiday and working-day status of a date")
+    p_date.add_argument("text", nargs="+")
+    p_date.add_argument("--country", default="RO", type=str.upper, choices=COUNTRIES)
     p_dl = sub.add_parser("deadline", help="last day of a legal term")
     p_dl.add_argument("start")
     p_dl.add_argument("--days", type=int, default=0)
@@ -226,6 +231,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 1
         bank = iban_bank_name(iban)
         print(format_iban(iban) + (f"  ({bank})" if bank else ""))
+        return 0
+    if args.command == "date":
+        when = parse_relative_date(" ".join(args.text))
+        if when is None:
+            parser.error("dates must look like mâine, vineri, 1.12.2026 or 1 decembrie 2026")
+        try:
+            holiday = holiday_name(when, args.country)
+            working = is_working_day(when, args.country)
+        except ValueError as error:
+            parser.error(str(error))
+        status = "zi lucrătoare" if working else "zi liberă"
+        print(f"{format_date(when, weekday=True)} -- {status}" + (f" ({holiday})" if holiday else ""))
         return 0
     if args.command == "deadline":
         start = parse_date(args.start)
