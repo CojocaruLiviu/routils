@@ -40,3 +40,19 @@ def is_valid_cui(value: str) -> bool:
     if not digits.isdigit() or not 2 <= len(digits) <= 10:
         return False
     return cui_check_digit(digits[:-1]) == int(digits[-1])
+
+
+def make_cui(body: int | str) -> str:
+    """Append the check digit to a CUI body (1 to 9 digits), for fixtures and sample data.
+
+    >>> make_cui(1439984)
+    '14399840'
+    >>> make_cui("1")
+    '19'
+    """
+    if isinstance(body, bool) or not isinstance(body, (int, str)):
+        raise TypeError("expected an int or a string of digits")
+    digits = str(body) if isinstance(body, int) else body.replace(" ", "")
+    if not digits.isdigit() or digits.startswith("0"):
+        raise ValueError("body must be 1 to 9 digits without a leading zero")
+    return digits + str(cui_check_digit(digits))
