@@ -20,6 +20,8 @@ Commands:
   net, VAT and total for a net amount (or split a gross amount with ``--gross``).
 * ``slug TEXT [--separator SEP] [--max-length N]`` -- ASCII slug.
 * ``name TEXT [--initials]`` -- capitalize a person's name (or print its initials).
+* ``county [NAME]`` -- look up a Romanian county by name, plate code or seat; list
+  all without NAME.
 * ``district [NAME]`` -- look up a Moldovan district and its seat; list all without NAME.
 * ``iban VALUE [--make COUNTRY]`` -- validate and format an IBAN, naming the bank
   when known; with ``--make`` build the IBAN from a country code and a BBAN.
@@ -38,6 +40,7 @@ from collections.abc import Callable, Sequence
 from decimal import Decimal
 
 from routils.cnp import cnp_age, cnp_birth_date, cnp_county, cnp_sex, is_valid_cnp
+from routils.counties import COUNTIES, SEATS, find_county
 from routils.cui import is_valid_cui
 from routils.cyrillic import cyrillic_to_latin
 from routils.dates import WEEKDAYS, format_date, parse_date, parse_relative_date
@@ -131,6 +134,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_name = sub.add_parser("name", help="capitalize a person's name")
     p_name.add_argument("text", nargs="+")
     p_name.add_argument("--initials", action="store_true", help="print the initials instead")
+    p_county = sub.add_parser("county", help="Romanian counties, plate codes and seats")
+    p_county.add_argument("name", nargs="*")
     p_dist = sub.add_parser("district", help="Moldovan districts and their seats")
     p_dist.add_argument("name", nargs="*")
     p_iban = sub.add_parser("iban", help="validate and format an IBAN, or build one from a BBAN")
@@ -245,6 +250,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "name":
         text = " ".join(args.text)
         print(initials(text) if args.initials else capitalize_name(text))
+        return 0
+    if args.command == "county":
+        if not args.name:
+            for _, plate, county in COUNTIES:
+                print(f"{plate:<3} {county:<16} {SEATS[county]}")
+            return 0
+        found = find_county(" ".join(args.name))
+        if found is None:
+            print("unknown county")
+            return 1
+        print(f"județul {found[2]} ({found[1]}), reședință: {SEATS[found[2]]}")
         return 0
     if args.command == "district":
         if not args.name:

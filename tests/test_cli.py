@@ -308,3 +308,15 @@ def test_roman(capsys, argv, out):
 def test_roman_invalid(argv):
     with pytest.raises(SystemExit):
         main(argv)
+
+
+def test_county(capsys):
+    assert main(["county", "Târgu", "Mureș"]) == 0
+    assert capsys.readouterr().out.strip() == "județul Mureș (MS), reședință: Târgu Mureș"
+    assert main(["county", "cs"]) == 0
+    assert capsys.readouterr().out.strip() == "județul Caraș-Severin (CS), reședință: Reșița"
+    assert main(["county", "Orhei"]) == 1
+    assert capsys.readouterr().out.strip() == "unknown county"
+    assert main(["county"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 42 and lines[0].split() == ["AB", "Alba", "Alba", "Iulia"]
