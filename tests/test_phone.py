@@ -46,3 +46,23 @@ def test_is_mobile(value, expected):
 @pytest.mark.parametrize("bad", ["+40abc123456", "+", "00373-69-12345x"])
 def test_parse_phone_rejects_letters(bad):
     assert parse_phone(bad) is None
+
+
+@pytest.mark.parametrize(
+    ("value", "text"),
+    [
+        ("+37369123456", "069 123 456"),
+        ("00373 22 123 456", "022 123 456"),
+        ("+40721234567", "0721 234 567"),
+        ("021 315 1234", "021 315 1234"),
+        ("+40 31 405 0000", "031 405 0000"),
+        ("0264 123 456", "0264 123 456"),
+        ("not a phone", None),
+    ],
+)
+def test_format_phone_national(value, text):
+    assert format_phone(value, national=True) == text
+
+
+def test_format_phone_bucharest_international():
+    assert format_phone("0213151234") == "+40 21 315 1234"

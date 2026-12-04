@@ -867,12 +867,18 @@ Accepted inputs (spaces, dots, dashes and parentheses are ignored):
 * international: ``+373 69 123 456``, ``0040 722 123 456``
 * national: ``069 123 456`` (Moldova, 0 + 8 digits), ``0722 123 456`` (Romania, 0 + 9 digits)
 
-### `format_phone(value: str) -> str | None`
+### `format_phone(value: str, national: bool = False) -> str | None`
 
 Return a readable international form: ``+373 69 123 456`` / ``+40 722 123 456``.
 
+With ``national=True`` the number is written as dialled inside the country,
+with the trunk ``0``: ``069 123 456`` / ``0722 123 456``. Bucharest numbers
+keep their two-digit area code apart: ``021 315 1234``.
+
 >>> format_phone("+40721234567")
 '+40 721 234 567'
+>>> format_phone("+37369123456", national=True)
+'069 123 456'
 
 ### `is_mobile(value: str) -> bool`
 
