@@ -6,6 +6,7 @@ import sys
 import pytest
 
 from routils.__main__ import identify, main
+from routils.cnp import cnp_check_digit
 
 
 def test_identify():
@@ -221,3 +222,18 @@ def test_deadline(capsys, argv, out):
 def test_deadline_invalid(argv):
     with pytest.raises(SystemExit):
         main(argv)
+
+
+def test_cnp(capsys):
+    assert main(["cnp", "2960229460013"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0].startswith("născut: 29 februarie 1996 (") and lines[0].endswith(" ani)")
+    assert lines[1:] == ["sex:    feminin", "județ:  București, Sectorul 6"]
+
+
+def test_cnp_resident_and_invalid(capsys):
+    first12 = "970010170114"
+    assert main(["cnp", first12 + str(cnp_check_digit(first12))]) == 0
+    assert capsys.readouterr().out.splitlines() == ["născut: necunoscut (rezident/străin)", "sex:    necunoscut", "județ:  fără județ"]
+    assert main(["cnp", "1800101221145"]) == 1
+    assert capsys.readouterr().out.strip() == "invalid CNP"

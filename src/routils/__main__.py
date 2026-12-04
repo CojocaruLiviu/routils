@@ -5,6 +5,7 @@ Commands:
 * ``check VALUE`` -- say which identifiers ``VALUE`` is valid as (CNP, IDNP,
   IDNO, CUI, IBAN, phone, plate, postal code); exit status 1 if none. For a
   Romanian or Moldovan IBAN the bank is named when known.
+* ``cnp VALUE`` -- decode a Romanian CNP: birth date, sex, age and county.
 * ``words AMOUNT [--currency RON|MDL|EUR]`` -- spell a money amount.
 * ``translit TEXT`` -- Moldovan Cyrillic to Latin.
 * ``holidays YEAR [--country RO|MD]`` -- list the public holidays of a year.
@@ -30,7 +31,7 @@ import sys
 from collections.abc import Callable, Sequence
 from decimal import Decimal
 
-from routils.cnp import is_valid_cnp
+from routils.cnp import cnp_age, cnp_birth_date, cnp_county, cnp_sex, is_valid_cnp
 from routils.cui import is_valid_cui
 from routils.cyrillic import cyrillic_to_latin
 from routils.dates import WEEKDAYS, format_date, parse_date
@@ -84,6 +85,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     p_check = sub.add_parser("check", help="identify and validate a code or number")
     p_check.add_argument("value")
+    p_cnp = sub.add_parser("cnp", help="decode a Romanian CNP")
+    p_cnp.add_argument("value")
     p_words = sub.add_parser("words", help="spell a money amount in Romanian")
     p_words.add_argument("amount")
     p_words.add_argument("--currency", default="RON", choices=sorted(CURRENCIES))
@@ -136,6 +139,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         kinds = [f"IBAN ({bank})" if kind == "IBAN" and bank else kind for kind in kinds]
         print(", ".join(kinds) if kinds else "not a valid identifier")
         return 0 if kinds else 1
+    if args.command == "cnp":
+        if not is_valid_cnp(args.value):
+            print("invalid CNP")
+            return 1
+        born = cnp_birth_date(args.value.replace(" ", ""))
+        sex = {"M": "masculin", "F": "feminin"}.get(cnp_sex(args.value) or "", "necunoscut")
+        facts = [
+            ("născut", f"{format_date(born)} ({cnp_age(args.value)} ani)" if born else "necunoscut (rezident/străin)"),
+            ("sex", sex),
+            ("județ", cnp_county(args.value)),
+        ]
+        for key, info in facts:
+            print(f"{key + ':':<8}{info}")
+        return 0
     if args.command == "words":
         try:
             print(amount_to_words(args.amount, args.currency))
