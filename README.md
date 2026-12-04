@@ -20,7 +20,7 @@ Small, dependency-free Python utilities for Romanian and Moldovan data.
 - [x] Postal codes (RO/MD): `routils.postal.normalize_postal_code`, `is_valid_postal_code`, `bucharest_sector`
 - [x] Moldovan districts: `routils.districts.DISTRICTS`, `find_district`, `district_seat` (`Dubăsari` -> `Cocieri`)
 - [x] Vehicle plates (RO/MD): `routils.plates.is_valid_plate`, `format_plate`, `plate_county`
-- [x] Dates and times in Romanian: `routils.dates.format_date`, `parse_date`, `month_name`, `time_to_words` (`ora două fix`); `întâi decembrie 2026` with `first_as_word=True`
+- [x] Dates and times in Romanian: `routils.dates.format_date`, `format_date_range` (`1–5 decembrie 2026`), `parse_date`, `month_name`, `time_to_words` (`ora două fix`); `întâi decembrie 2026` with `first_as_word=True`
 - [x] Durations in Romanian: `routils.durations.format_duration` (`2 ore și 5 minute`), `parse_duration` (`1h30m` -> 5400)
 - [x] Public holidays (RO/MD): `routils.holidays.holidays`, `is_holiday`, `holiday_name`, `orthodox_easter`
 - [x] Working days (RO/MD): `routils.workdays.is_working_day`, `add_working_days`, `next_working_day`, `working_days_between`

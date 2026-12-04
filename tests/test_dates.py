@@ -2,7 +2,7 @@ import datetime as dt
 
 import pytest
 
-from routils.dates import format_date, month_name, parse_date, time_to_words
+from routils.dates import format_date, format_date_range, month_name, parse_date, time_to_words
 
 
 def test_month_name():
@@ -113,3 +113,22 @@ def test_parse_date_intai(text, expected):
 def test_format_parse_round_trip_first_as_word():
     day = dt.date(2026, 6, 1)
     assert parse_date(format_date(day, weekday=True, first_as_word=True)) == day
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "text"),
+    [
+        (dt.date(2026, 12, 4), dt.date(2026, 12, 4), "4 decembrie 2026"),
+        (dt.date(2026, 12, 1), dt.date(2026, 12, 5), "1–5 decembrie 2026"),
+        (dt.date(2026, 11, 28), dt.date(2026, 12, 3), "28 noiembrie – 3 decembrie 2026"),
+        (dt.date(2026, 12, 30), dt.date(2027, 1, 2), "30 decembrie 2026 – 2 ianuarie 2027"),
+    ],
+)
+def test_format_date_range(start, end, text):
+    assert format_date_range(start, end) == text
+
+
+def test_format_date_range_separator_and_order():
+    assert format_date_range(dt.date(2026, 7, 1), dt.date(2026, 7, 10), "-") == "1-10 iulie 2026"
+    with pytest.raises(ValueError):
+        format_date_range(dt.date(2026, 7, 10), dt.date(2026, 7, 1))
